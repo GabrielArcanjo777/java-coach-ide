@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Java Coach — laboratório sem resposta pronta</title>
+  <title>Code Coach — laboratório sem resposta pronta</title>
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
   <header>
     <div>
       <p class="eyebrow">LABORATÓRIO DE FOCO</p>
-      <h1>Java Coach</h1>
+      <h1>Code Coach</h1>
       <p class="subtitle">Uma microetapa. Uma tentativa. Um feedback por vez.</p>
     </div>
     <div class="focus"><span></span> Modo pista, não resposta</div>
@@ -18,6 +18,11 @@
 
   <main>
     <aside class="card steps">
+      <span class="panel-title">Linguagem</span>
+      <div class="language-tabs" role="tablist" aria-label="Escolha a linguagem">
+        <button id="javaTab" class="language-tab active" role="tab" aria-selected="true">Java</button>
+        <button id="csharpTab" class="language-tab" role="tab" aria-selected="false">C#</button>
+      </div>
       <label for="exercise" class="panel-title">Exercício atual</label>
       <select id="exercise" aria-label="Escolha o exercício"></select>
       <div id="mission" class="mission"></div>
@@ -28,9 +33,9 @@
       </details>
       <details class="concept-guide">
         <summary>🧭 O que são entrada, processamento e saída?</summary>
-        <p><strong>Entrada</strong> é toda informação que chega ao programa — normalmente o que o usuário digita no <code>Scanner</code>.</p>
+        <p><strong>Entrada</strong> é toda informação que chega ao programa — normalmente o que o usuário digita no <code id="inputApi">Scanner</code>.</p>
         <p><strong>Processamento</strong> é o que o programa faz com essas informações: calcular, comparar, converter ou repetir.</p>
-        <p><strong>Saída</strong> é o resultado mostrado pelo programa com <code>System.out</code>.</p>
+        <p><strong>Saída</strong> é o resultado mostrado pelo programa com <code id="outputApi">System.out</code>.</p>
         <p class="analogy">Analogia: ingredientes → preparo → prato pronto.</p>
       </details>
       <div class="question-box">
@@ -74,7 +79,7 @@
       <div class="card editor-card">
         <div class="bar">
           <div><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span></div>
-          <strong>Main.java</strong>
+          <strong id="fileName">Main.java</strong>
           <div class="editor-actions">
             <button id="format" class="secondary">⌘ Formatar</button>
             <button id="run">▶ Validar</button>
@@ -97,7 +102,7 @@ public class Main {
       <div class="bottom-grid">
         <div class="card">
           <label for="stdin" class="panel-title">Entrada simulada</label>
-          <p class="help">A IDE detecta as leituras do Scanner e cria um campo para cada resposta.</p>
+          <p id="inputHelp" class="help">A IDE detecta as leituras do Scanner e cria um campo para cada resposta.</p>
           <button id="detectInputs" class="secondary input-button">Detectar perguntas do código</button>
           <div id="dynamicInputs"></div>
           <details class="raw-input">
@@ -118,3 +123,4 @@ public class Main {
   <script src="/app.js"></script>
 </body>
 </html>
+
