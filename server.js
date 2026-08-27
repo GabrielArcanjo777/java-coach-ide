@@ -25,7 +25,7 @@ function collect(req) {
   });
 }
 
-function run(command, args, options, input = '') {
+function run(command, args, options, input = '', timeoutMs = 10000) {
   return new Promise(resolve => {
     const child = spawn(command, args, { ...options, windowsHide: true });
     let stdout = '';
@@ -34,7 +34,7 @@ function run(command, args, options, input = '') {
     const timer = setTimeout(() => {
       timedOut = true;
       child.kill();
-    }, 5000);
+    }, timeoutMs);
     child.stdout.on('data', b => { if (stdout.length < 80_000) stdout += b; });
     child.stderr.on('data', b => { if (stderr.length < 80_000) stderr += b; });
     child.on('error', err => {
@@ -103,6 +103,44 @@ async function validate(code, stdin) {
   }
 }
 
+function csharpCoachHint(text) {
+  const rules = [
+    [/; expected|CS1002/i, 'Pista: procure uma instrução próxima da linha indicada que não terminou com ponto e vírgula.'],
+    [/does not exist in the current context|CS0103/i, 'Pista: o C# não reconheceu um nome. Confira a grafia e onde a variável foi declarada.'],
+    [/cannot implicitly convert type|CS0029/i, 'Pista: uma variável recebeu um valor de tipo incompatível. Confira se falta converter a entrada.'],
+    [/FormatException/i, 'Pista: o texto digitado não possui o formato esperado para a conversão. Teste uma entrada simples.'],
+    [/IndexOutOfRangeException/i, 'Pista: o índice acessado ficou fora dos limites da coleção.'],
+    [/DivideByZeroException/i, 'Pista: antes da divisão, descubra qual valor pode estar chegando a zero.'],
+    [/timed out/i, 'Pista: o laço pode não estar avançando para tornar sua condição falsa, ou falta uma entrada.']
+  ];
+  const hit = rules.find(([pattern]) => pattern.test(text));
+  return hit ? hit[1] : 'Pista: comece pela primeira mensagem, vá à linha indicada e confira apenas essa microetapa.';
+}
+
+async function validateCsharp(code, stdin) {
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'csharp-coach-'));
+  const project = path.join(temp, 'Coach.csproj');
+  fs.writeFileSync(project, '<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>disable</Nullable></PropertyGroup></Project>', 'utf8');
+  fs.writeFileSync(path.join(temp, 'Program.cs'), code, 'utf8');
+  try {
+    const built = await run('dotnet', ['build', project, '--nologo', '--verbosity', 'quiet'], { cwd: temp }, '', 15000);
+    if (built.code !== 0) {
+      const detail = built.stderr || built.stdout;
+      return { phase: 'compilacao', ok: false, detail, hint: csharpCoachHint(detail) };
+    }
+    const dll = path.join(temp, 'bin', 'Debug', 'net8.0', 'Coach.dll');
+    const executed = await run('dotnet', [dll], { cwd: temp }, stdin || '', 7000);
+    if (executed.timedOut) return { phase: 'execucao', ok: false, output: executed.stdout, detail: 'A execução ultrapassou 7 segundos.', hint: csharpCoachHint('timed out') };
+    if (executed.code !== 0) {
+      const detail = executed.stderr || `Processo encerrado com código ${executed.code}`;
+      return { phase: 'execucao', ok: false, output: executed.stdout, detail, hint: csharpCoachHint(detail) };
+    }
+    return { phase: 'concluido', ok: true, output: executed.stdout || '(O programa terminou sem imprimir nada.)', hint: 'Compilou e executou. Agora compare a saída com o enunciado e teste um caso de borda.' };
+  } finally {
+    fs.rmSync(temp, { recursive: true, force: true });
+  }
+}
+
 const server = http.createServer(async (req, res) => {
   if (req.method === 'POST' && req.url === '/api/validate') {
     try {
@@ -110,7 +148,8 @@ const server = http.createServer(async (req, res) => {
       if (typeof payload.code !== 'string' || payload.code.length > 100_000) {
         return send(res, 400, { error: 'Código inválido ou grande demais.' });
       }
-      return send(res, 200, await validate(payload.code, String(payload.stdin || '')));
+      const validator = payload.language === 'csharp' ? validateCsharp : validate;
+      return send(res, 200, await validator(payload.code, String(payload.stdin || '')));
     } catch (err) {
       return send(res, 500, { error: err.message });
     }
@@ -128,5 +167,6 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, HOST, () => {
-  console.log(`Java Coach IDE: http://${HOST}:${PORT}`);
+  console.log(`Code Coach IDE: http://${HOST}:${PORT}`);
 });
+
