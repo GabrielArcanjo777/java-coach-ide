@@ -89,9 +89,10 @@ const starters = {
 let language = 'java';
 
 let questionIndex = 0;
-const savedReflections = new Map();
 const reflectionKey = () => `${language}:${exercise.value}:${questionIndex}`;
 const memoryKey = section => `codeCoach.${language}.exercise.${exercise.value}.${section}`;
+const answerKey = () => `codeCoach.answer.${reflectionKey()}`;
+const inputValuesKey = () => `codeCoach.${language}.exercise.${exercise.value}.simulatedInputs`;
 
 function saveMemory(section) {
   localStorage.setItem(memoryKey(section), JSON.stringify({
@@ -120,7 +121,7 @@ function renderExercise() {
   requirementsText.textContent = `O exercício espera:\n${item.requirements}`;
   question.textContent = item.questions[questionIndex];
   questionLevel.textContent = `PERGUNTA ${questionIndex + 1} DE ${item.questions.length}`;
-  reflection.value = savedReflections.get(reflectionKey()) || '';
+  reflection.value = localStorage.getItem(answerKey()) || '';
   previousQuestion.disabled = questionIndex === 0;
   const isLast = questionIndex === item.questions.length - 1;
   nextQuestion.textContent = isLast ? 'Ir para o código →' : 'Próxima →';
@@ -133,19 +134,22 @@ function populateExercises() {
   exerciseSets[language].forEach((item, index) => exercise.add(new Option(item.title, String(index))));
 }
 populateExercises();
+const initialSelectedExercise = localStorage.getItem('codeCoach.java.selectedExercise');
+if (initialSelectedExercise && exercise.options[Number(initialSelectedExercise)]) exercise.value = initialSelectedExercise;
 for (const section of Object.keys(memoryFields)) {
   memoryFields[section].addEventListener('input', () => saveMemory(section));
   memoryChecks[section].addEventListener('change', () => saveMemory(section));
 }
 exercise.addEventListener('change', () => { questionIndex = 0; renderExercise(); });
-reflection.addEventListener('input', () => savedReflections.set(reflectionKey(), reflection.value));
+exercise.addEventListener('change', () => localStorage.setItem(`codeCoach.${language}.selectedExercise`, exercise.value));
+reflection.addEventListener('input', () => localStorage.setItem(answerKey(), reflection.value));
 previousQuestion.addEventListener('click', () => {
-  savedReflections.set(reflectionKey(), reflection.value);
+  localStorage.setItem(answerKey(), reflection.value);
   questionIndex--;
   renderExercise();
 });
 nextQuestion.addEventListener('click', () => {
-  savedReflections.set(reflectionKey(), reflection.value);
+  localStorage.setItem(answerKey(), reflection.value);
   const last = exerciseSets[language][Number(exercise.value)].questions.length - 1;
   if (questionIndex < last) {
     questionIndex++;
@@ -174,6 +178,8 @@ function switchLanguage(nextLanguage) {
   output.textContent = 'Escreva sua tentativa e clique em Validar.';
   status.textContent = 'Aguardando tentativa';
   populateExercises();
+  const selected = localStorage.getItem(`codeCoach.${language}.selectedExercise`);
+  if (selected && exercise.options[Number(selected)]) exercise.value = selected;
   renderExercise();
   updateLineNumbers();
 }
@@ -244,6 +250,7 @@ function updateLineNumbers() {
 }
 
 code.addEventListener('input', () => { errorLine = null; updateLineNumbers(); updateAutocomplete(); });
+code.addEventListener('input', () => localStorage.setItem(`codeCoach.${language}.draft`, code.value));
 code.addEventListener('scroll', () => { lineNumbers.scrollTop = code.scrollTop; });
 
 code.addEventListener('keydown', event => {
@@ -315,6 +322,8 @@ function detectProgramInputs() {
     }
   }
   dynamicInputs.replaceChildren();
+  let savedInputValues = [];
+  try { savedInputValues = JSON.parse(localStorage.getItem(inputValuesKey()) || '[]'); } catch { savedInputValues = []; }
   found.forEach((item, index) => {
     const box = document.createElement('div');
     box.className = 'dynamic-input';
@@ -327,6 +336,11 @@ function detectProgramInputs() {
     const input = document.createElement('input');
     input.dataset.scannerInput = 'true';
     input.placeholder = item.type === 'Line' || item.type === 'ReadLine' ? 'Digite a resposta' : 'Digite um número';
+    input.value = savedInputValues[index] || '';
+    input.addEventListener('input', () => {
+      const values = [...dynamicInputs.querySelectorAll('[data-scanner-input]')].map(field => field.value);
+      localStorage.setItem(inputValuesKey(), JSON.stringify(values));
+    });
     box.append(label, input);
     dynamicInputs.append(box);
   });
