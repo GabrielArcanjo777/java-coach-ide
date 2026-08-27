@@ -10,6 +10,12 @@ const output = document.querySelector('#output');
 const hint = document.querySelector('#hint');
 const status = document.querySelector('#status');
 const exercise = document.querySelector('#exercise');
+const javaTab = document.querySelector('#javaTab');
+const csharpTab = document.querySelector('#csharpTab');
+const fileName = document.querySelector('#fileName');
+const inputApi = document.querySelector('#inputApi');
+const outputApi = document.querySelector('#outputApi');
+const inputHelp = document.querySelector('#inputHelp');
 const mission = document.querySelector('#mission');
 const statementText = document.querySelector('#statementText');
 const requirementsText = document.querySelector('#requirementsText');
@@ -60,10 +66,32 @@ const exercises = [
   ['12. Contagem de palavras', 'Separar uma frase e percorrer suas palavras.', ['Qual entrada pode conter espaços?', 'O que split() devolve?', 'Como descobrir quantos elementos foram produzidos?', 'Que casos especiais surgem com frase vazia ou vários espaços?']]
 ].map(([title, mission, questions], index) => ({ title, mission, questions, statement: exerciseDetails[index][0], requirements: exerciseDetails[index][1] }));
 
+const csharpExercises = [
+  ['1. Cálculo de idade precisa', 'Calcular uma idade em anos, meses e dias.', 'Solicite a data de nascimento do usuário e calcule sua idade exata em anos, meses e dias.', 'Use DateTime.\nConsidere anos bissextos.\nFormate anos, meses e dias corretamente.', ['Qual é a única entrada?', 'Qual tipo representa uma data em C#?', 'Que problema aparece se o aniversário ainda não ocorreu neste ano?', 'Como anos, meses e dias podem ser ajustados sem tratar todo mês como tendo 30 dias?']],
+  ['2. Dias até o próximo aniversário', 'Descobrir quantos dias faltam para a próxima ocorrência do aniversário.', 'Peça a data de nascimento e informe quantos dias faltam para o próximo aniversário.', 'Use DateTime para calcular a diferença.\nExiba o resultado em dias.', ['Qual parte da data de nascimento continua importante?', 'Como criar a data do aniversário no ano atual?', 'Quando é necessário usar o ano seguinte?', 'Como obter dias a partir da diferença entre duas datas?']],
+  ['3. Diferença entre duas datas', 'Medir o intervalo entre duas datas em diferentes unidades.', 'Solicite duas datas e calcule a diferença em dias, meses e anos entre elas.', 'Use DateTime e TimeSpan.\nExiba o intervalo de forma clara e formatada.', ['Quais são as duas entradas?', 'O que TimeSpan calcula diretamente?', 'Por que dividir o total de dias por 30 ou 365 não é sempre preciso?', 'Como garantir uma diferença positiva se as datas vierem invertidas?']],
+  ['4. Formulário de cadastro', 'Receber e exibir dados pessoais organizadamente.', 'Solicite nome, idade, telefone e e-mail e exiba os dados cadastrados de forma organizada.', 'Use Console.ReadLine() para as entradas.\nExiba os dados com rótulos claros.', ['Quais são exatamente as quatro entradas?', 'Quais valores devem permanecer como texto?', 'A idade precisa ser convertida para número neste exercício?', 'Como organizar cada informação em uma linha de saída?']],
+  ['5. Conversor de temperatura', 'Converter Celsius para Fahrenheit e Kelvin.', 'Peça uma temperatura em graus Celsius e converta-a para Fahrenheit e Kelvin.', 'Use F = C * 9/5 + 32 e K = C + 273.15.\nExiba duas casas decimais.', ['Qual é a entrada e quais são as duas saídas?', 'Qual tipo aceita casas decimais?', 'O que pode acontecer se 9/5 for tratado como divisão inteira?', 'Como formatar um número com duas casas decimais?']],
+  ['6. Cálculo de IMC', 'Calcular o IMC e identificar sua faixa.', 'Solicite peso e altura, calcule o IMC e classifique-o em faixas de peso.', 'Use IMC = peso / (altura * altura).\nUse condições para classificar o resultado.', ['Quais são as duas entradas?', 'Qual é a ordem das operações na fórmula?', 'Quais limites de classificação serão definidos no código?', 'Em qual ordem testar as faixas evita buracos ou sobreposição?']],
+  ['7. Número par ou ímpar', 'Classificar um inteiro pela sua paridade.', 'Solicite um número inteiro e determine se ele é par ou ímpar.', 'Use uma estrutura condicional.\nExiba uma mensagem clara.', ['Qual é a entrada?', 'Qual operador devolve o resto da divisão?', 'Qual resto indica que um número é par?', 'Quais dois resultados devem aparecer na saída?']],
+  ['8. Classificação de nota', 'Classificar uma nota entre 0 e 10.', 'Peça uma nota de 0 a 10 e classifique-a como Insuficiente, Regular, Bom ou Excelente.', 'Use estruturas condicionais.\nValide a faixa de 0 a 10.', ['Qual é a entrada?', 'Quais limites você adotará para as quatro classificações?', 'Como detectar uma nota inválida?', 'É mais simples testar os limites do maior para o menor ou ao contrário?']],
+  ['9. Salário líquido', 'Aplicar faixas de imposto e apresentar os valores.', 'Solicite o salário bruto e calcule o salário líquido após os descontos de impostos.', 'Defina as faixas no código.\nMostre salário bruto, desconto e salário líquido.', ['Qual é a entrada e quais são as três saídas?', 'Quais faixas e alíquotas serão usadas?', 'O desconto será simples ou progressivo?', 'Qual cálculo produz o salário líquido depois do imposto?']],
+  ['10. Contagem regressiva', 'Repetir uma contagem até chegar a zero.', 'Solicite um número e exiba uma contagem regressiva até 0, separada por vírgulas.', 'Use um laço de repetição.\nInclua o zero.', ['Qual é a entrada?', 'Qual variável muda em cada repetição?', 'Qual condição mantém a contagem ativa?', 'Como evitar uma vírgula sobrando depois do zero?']],
+  ['11. Tabuada interativa', 'Gerar dez multiplicações a partir de um número.', 'Solicite um número e exiba sua tabuada de 1 a 10.', 'Use um laço de repetição.\nMostre operação e resultado em cada linha.', ['Qual é a entrada?', 'Qual contador percorre de 1 a 10?', 'Qual cálculo se repete?', 'Que formato deixa cada operação fácil de conferir?']],
+  ['12. Jogo de adivinhação', 'Repetir palpites com dicas até o acerto.', 'Gere um número aleatório de 1 a 100 e permita palpites, informando se cada um é maior ou menor até acertar.', 'Use Random.\nUse um laço de repetição.\nDê feedback após cada palpite.', ['Qual valor é criado pelo programa e qual vem do usuário?', 'Como Random pode gerar valores de 1 até 100 inclusive?', 'Qual condição mantém o laço ativo?', 'Quais são os três resultados possíveis de cada comparação?']]
+].map(([title, mission, statement, requirements, questions]) => ({ title, mission, statement, requirements, questions }));
+
+const exerciseSets = { java: exercises, csharp: csharpExercises };
+const starters = {
+  java: 'import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        // Escreva somente a próxima microetapa.\n        \n    }\n}',
+  csharp: 'using System;\n\nclass Program\n{\n    static void Main()\n    {\n        // Escreva somente a próxima microetapa.\n        \n    }\n}'
+};
+let language = 'java';
+
 let questionIndex = 0;
 const savedReflections = new Map();
-const reflectionKey = () => `${exercise.value}:${questionIndex}`;
-const memoryKey = section => `javaCoach.exercise.${exercise.value}.${section}`;
+const reflectionKey = () => `${language}:${exercise.value}:${questionIndex}`;
+const memoryKey = section => `codeCoach.${language}.exercise.${exercise.value}.${section}`;
 
 function saveMemory(section) {
   localStorage.setItem(memoryKey(section), JSON.stringify({
@@ -86,7 +114,7 @@ function loadMemory() {
 }
 
 function renderExercise() {
-  const item = exercises[Number(exercise.value)];
+  const item = exerciseSets[language][Number(exercise.value)];
   mission.textContent = item.mission;
   statementText.textContent = item.statement;
   requirementsText.textContent = `O exercício espera:\n${item.requirements}`;
@@ -100,7 +128,11 @@ function renderExercise() {
   loadMemory();
 }
 
-exercises.forEach((item, index) => exercise.add(new Option(item.title, String(index))));
+function populateExercises() {
+  exercise.replaceChildren();
+  exerciseSets[language].forEach((item, index) => exercise.add(new Option(item.title, String(index))));
+}
+populateExercises();
 for (const section of Object.keys(memoryFields)) {
   memoryFields[section].addEventListener('input', () => saveMemory(section));
   memoryChecks[section].addEventListener('change', () => saveMemory(section));
@@ -114,7 +146,7 @@ previousQuestion.addEventListener('click', () => {
 });
 nextQuestion.addEventListener('click', () => {
   savedReflections.set(reflectionKey(), reflection.value);
-  const last = exercises[Number(exercise.value)].questions.length - 1;
+  const last = exerciseSets[language][Number(exercise.value)].questions.length - 1;
   if (questionIndex < last) {
     questionIndex++;
     renderExercise();
@@ -122,6 +154,31 @@ nextQuestion.addEventListener('click', () => {
     code.focus();
   }
 });
+
+function switchLanguage(nextLanguage) {
+  if (nextLanguage === language) return;
+  localStorage.setItem(`codeCoach.${language}.draft`, code.value);
+  language = nextLanguage;
+  questionIndex = 0;
+  javaTab.classList.toggle('active', language === 'java');
+  csharpTab.classList.toggle('active', language === 'csharp');
+  javaTab.setAttribute('aria-selected', String(language === 'java'));
+  csharpTab.setAttribute('aria-selected', String(language === 'csharp'));
+  fileName.textContent = language === 'java' ? 'Main.java' : 'Program.cs';
+  code.setAttribute('aria-label', language === 'java' ? 'Código Java' : 'Código C#');
+  inputApi.textContent = language === 'java' ? 'Scanner' : 'Console.ReadLine()';
+  outputApi.textContent = language === 'java' ? 'System.out' : 'Console.WriteLine()';
+  inputHelp.textContent = language === 'java' ? 'A IDE detecta as leituras do Scanner e cria um campo para cada resposta.' : 'A IDE detecta as leituras com Console.ReadLine() e cria um campo para cada resposta.';
+  code.value = localStorage.getItem(`codeCoach.${language}.draft`) || starters[language];
+  dynamicInputs.replaceChildren();
+  output.textContent = 'Escreva sua tentativa e clique em Validar.';
+  status.textContent = 'Aguardando tentativa';
+  populateExercises();
+  renderExercise();
+  updateLineNumbers();
+}
+javaTab.addEventListener('click', () => switchLanguage('java'));
+csharpTab.addEventListener('click', () => switchLanguage('csharp'));
 
 renderExercise();
 
@@ -136,6 +193,15 @@ const snippets = {
   fori: { code: 'for (int i = 0; i < limite; i++) {\n    \n}', back: 2 },
   while: { code: 'while (condicao) {\n    \n}', back: 2 }
 };
+const csharpSnippets = {
+  cw: { code: 'Console.WriteLine();', back: 2 },
+  cr: { code: 'Console.ReadLine();', back: 2 },
+  main: { code: 'static void Main()\n{\n    \n}', back: 2 },
+  if: { code: 'if (condicao)\n{\n    \n}', back: 2 },
+  fori: { code: 'for (int i = 0; i < limite; i++)\n{\n    \n}', back: 2 },
+  while: { code: 'while (condicao)\n{\n    \n}', back: 2 },
+  datetime: { code: 'DateTime data = DateTime.Parse(Console.ReadLine());', back: 0 }
+};
 let activeSnippet = null;
 let errorLine = null;
 
@@ -145,7 +211,8 @@ function currentWord() {
 
 function updateAutocomplete() {
   const word = currentWord();
-  activeSnippet = snippets[word] ? { key: word, ...snippets[word] } : null;
+  const available = language === 'java' ? snippets : csharpSnippets;
+  activeSnippet = available[word] ? { key: word, ...available[word] } : null;
   autocomplete.hidden = !activeSnippet;
   if (activeSnippet) autocomplete.innerHTML = `<strong>${word}</strong> → ${activeSnippet.code.split('\n')[0].replaceAll('<','&lt;')} &nbsp; <kbd>Tab</kbd>`;
 }
@@ -229,17 +296,21 @@ format.addEventListener('click', () => {
 
 updateLineNumbers();
 
-function detectScannerInputs() {
+function detectProgramInputs() {
   const lines = code.value.split('\n');
   const found = [];
   let prompt = '';
   for (const line of lines) {
-    const message = line.match(/System\.out\.(?:print|println)\s*\(\s*"([^"]*)"/);
+    const message = language === 'java'
+      ? line.match(/System\.out\.(?:print|println)\s*\(\s*"([^"]*)"/)
+      : line.match(/Console\.Write(?:Line)?\s*\(\s*"([^"]*)"/);
     if (message) prompt = message[1];
-    const read = line.match(/\.next(Line|Int|Double|Float|Long|Boolean)\s*\(/);
+    const read = language === 'java' ? line.match(/\.next(Line|Int|Double|Float|Long|Boolean)\s*\(/) : line.match(/Console\.ReadLine\s*\(/);
     if (read) {
-      const variable = (line.match(/\b([A-Za-z_$][\w$]*)\s*=\s*\w+\.next/) || [])[1];
-      if (variable) found.push({ prompt: prompt || `Entrada ${found.length + 1}`, type: read[1], variable });
+      const variable = language === 'java'
+        ? (line.match(/\b([A-Za-z_$][\w$]*)\s*=\s*\w+\.next/) || [])[1]
+        : (line.match(/\b([A-Za-z_][\w]*)\s*=.*Console\.ReadLine/) || [])[1];
+      found.push({ prompt: prompt || `Entrada ${found.length + 1}`, type: language === 'java' ? read[1] : 'ReadLine', variable: variable || `entrada${found.length + 1}` });
       prompt = '';
     }
   }
@@ -255,20 +326,25 @@ function detectScannerInputs() {
     label.append(type);
     const input = document.createElement('input');
     input.dataset.scannerInput = 'true';
-    input.placeholder = item.type === 'Line' ? 'Digite um texto' : 'Digite um número';
+    input.placeholder = item.type === 'Line' || item.type === 'ReadLine' ? 'Digite a resposta' : 'Digite um número';
     box.append(label, input);
     dynamicInputs.append(box);
   });
   if (!found.length) {
-    dynamicInputs.textContent = 'Nenhuma leitura do Scanner foi encontrada.';
+    dynamicInputs.textContent = language === 'java' ? 'Nenhuma leitura do Scanner foi encontrada.' : 'Nenhuma leitura com Console.ReadLine() foi encontrada.';
   }
   return found.length;
 }
 
-detectInputs.addEventListener('click', detectScannerInputs);
+detectInputs.addEventListener('click', detectProgramInputs);
 
 function quickChecks(source) {
   const warnings = [];
+  if (language === 'csharp') {
+    if (/\b9\s*\/\s*5\b/.test(source)) warnings.push('Em C#, 9/5 pode virar divisão inteira. Pense em usar pelo menos um número decimal.');
+    if (/Console\.ReadLine\(\)/.test(source) && !/(?:Parse|TryParse|Convert\.)/.test(source)) warnings.push('Confira quais entradas precisam ser convertidas de texto para número ou data.');
+    return warnings;
+  }
   if (/\.equals\s*\(/.test(source) === false && /(?:String\s+\w+).*\n[\s\S]*?\w+\s*==\s*"/.test(source)) warnings.push('Compare Strings com equals(), não com ==.');
   if (/\.next(?:Int|Double|Float|Long)\s*\([^)]*\);\s*\n\s*(?:\w+\.)?nextLine\s*\(/.test(source) === false && /\.next(?:Int|Double|Float|Long)\s*\(/.test(source) && /\.nextLine\s*\(/.test(source)) warnings.push('Confira se o Enter pendente foi consumido entre a leitura numérica e a próxima linha de texto.');
   return warnings;
@@ -280,18 +356,19 @@ run.addEventListener('click', async () => {
   output.textContent = 'Compilando e executando sua tentativa…';
   hint.textContent = 'Respire. Vamos observar um obstáculo por vez.';
   try {
-    if (!dynamicInputs.querySelector('[data-scanner-input]') && code.value.includes('Scanner')) detectScannerInputs();
+    const hasInputCall = language === 'java' ? code.value.includes('Scanner') : code.value.includes('Console.ReadLine');
+    if (!dynamicInputs.querySelector('[data-scanner-input]') && hasInputCall) detectProgramInputs();
     const detectedValues = [...dynamicInputs.querySelectorAll('[data-scanner-input]')].map(input => input.value);
     const simulatedInput = detectedValues.length ? `${detectedValues.join('\n')}\n` : stdin.value;
     const response = await fetch('/api/validate', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ code: code.value, stdin: simulatedInput })
+      body: JSON.stringify({ language, code: code.value, stdin: simulatedInput })
     });
     const result = await response.json();
     if (!response.ok) throw new Error(result.error || 'Falha na validação');
     status.textContent = result.ok ? '✓ Executou' : `Ajuste de ${result.phase}`;
-    const lineMatch = String(result.detail || '').match(/\.java:(\d+):/);
+    const lineMatch = String(result.detail || '').match(language === 'java' ? /\.java:(\d+):/ : /Program\.cs\((\d+),/);
     errorLine = lineMatch ? Number(lineMatch[1]) : null;
     updateLineNumbers();
     output.textContent = [result.output, result.detail].filter(Boolean).join('\n\n') || '(sem saída)';
@@ -307,3 +384,4 @@ run.addEventListener('click', async () => {
     run.disabled = false;
   }
 });
+
