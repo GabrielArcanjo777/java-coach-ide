@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Java Coach — laboratório sem resposta pronta</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <div>
+      <p class="eyebrow">LABORATÓRIO DE FOCO</p>
+      <h1>Java Coach</h1>
+      <p class="subtitle">Uma microetapa. Uma tentativa. Um feedback por vez.</p>
+    </div>
+    <div class="focus"><span></span> Modo pista, não resposta</div>
+  </header>
+
+  <main>
+    <aside class="card steps">
+      <label for="exercise" class="panel-title">Exercício atual</label>
+      <select id="exercise" aria-label="Escolha o exercício"></select>
+      <div id="mission" class="mission"></div>
+      <details class="statement" open>
+        <summary>📘 Enunciado completo</summary>
+        <p id="statementText"></p>
+        <p id="requirementsText" class="requirements"></p>
+      </details>
+      <details class="concept-guide">
+        <summary>🧭 O que são entrada, processamento e saída?</summary>
+        <p><strong>Entrada</strong> é toda informação que chega ao programa — normalmente o que o usuário digita no <code>Scanner</code>.</p>
+        <p><strong>Processamento</strong> é o que o programa faz com essas informações: calcular, comparar, converter ou repetir.</p>
+        <p><strong>Saída</strong> é o resultado mostrado pelo programa com <code>System.out</code>.</p>
+        <p class="analogy">Analogia: ingredientes → preparo → prato pronto.</p>
+      </details>
+      <div class="question-box">
+        <span id="questionLevel">PERGUNTA 1 DE 4</span>
+        <strong id="question"></strong>
+        <textarea id="reflection" placeholder="Responda em português. Ainda não precisa ser código."></textarea>
+        <div class="question-actions">
+          <button id="previousQuestion" class="secondary">← Voltar</button>
+          <button id="nextQuestion">Próxima →</button>
+        </div>
+      </div>
+      <h2>Antes do código</h2>
+      <div class="memory-block">
+        <label><input id="checkInputs" type="checkbox"> Quais são as <strong>entradas</strong>?</label>
+        <textarea id="memoryInputs" class="memory-field" placeholder="Anote os dados que entram no programa…"></textarea>
+      </div>
+      <div class="memory-block">
+        <label><input id="checkProcess" type="checkbox"> Qual é o <strong>processamento</strong>?</label>
+        <textarea id="memoryProcess" class="memory-field" placeholder="Anote cálculos, comparações ou repetições…"></textarea>
+      </div>
+      <div class="memory-block">
+        <label><input id="checkOutput" type="checkbox"> Qual deve ser a <strong>saída</strong>?</label>
+        <textarea id="memoryOutput" class="memory-field" placeholder="Anote o que deve aparecer no final…"></textarea>
+      </div>
+      <div class="sprint">
+        <span>SPRINT ATUAL</span>
+        <strong id="sprintText">Responda à pergunta atual antes de programar.</strong>
+      </div>
+      <details>
+        <summary>Escada de pistas</summary>
+        <ol>
+          <li>Pergunta para destravar</li>
+          <li>Conceito necessário</li>
+          <li>Pseudocódigo</li>
+          <li>Trecho mínimo isolado</li>
+        </ol>
+      </details>
+    </aside>
+
+    <section class="workspace">
+      <div class="card editor-card">
+        <div class="bar">
+          <div><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span></div>
+          <strong>Main.java</strong>
+          <div class="editor-actions">
+            <button id="format" class="secondary">⌘ Formatar</button>
+            <button id="run">▶ Validar</button>
+          </div>
+        </div>
+        <div class="editor-body">
+          <div id="lineNumbers" class="line-numbers" aria-hidden="true"></div>
+          <textarea id="code" spellcheck="false" aria-label="Código Java">import java.util.Scanner;
+
+public class Main {
+    public static void main(String[] args) {
+        // Escreva somente a próxima microetapa.
+        
+    }
+}</textarea>
+          <div id="autocomplete" class="autocomplete" hidden></div>
+        </div>
+      </div>
+
+      <div class="bottom-grid">
+        <div class="card">
+          <label for="stdin" class="panel-title">Entrada simulada</label>
+          <p class="help">A IDE detecta as leituras do Scanner e cria um campo para cada resposta.</p>
+          <button id="detectInputs" class="secondary input-button">Detectar perguntas do código</button>
+          <div id="dynamicInputs"></div>
+          <details class="raw-input">
+            <summary>Entrada manual avançada</summary>
+            <p class="help">Uma resposta por linha.</p>
+          <textarea id="stdin" placeholder="Gabriel&#10;25"></textarea>
+          </details>
+        </div>
+        <div class="card result-card" aria-live="polite">
+          <div class="result-head"><span class="panel-title">Feedback</span><span id="status">Aguardando tentativa</span></div>
+          <pre id="output">Cole ou escreva seu código e clique em Validar.</pre>
+          <div id="hint" class="hint">Eu mostrarei o próximo obstáculo, sem montar a solução.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>
