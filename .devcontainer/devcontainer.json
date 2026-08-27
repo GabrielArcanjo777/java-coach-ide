@@ -13,6 +13,6 @@
       "visibility": "private"
     }
   },
-  "postStartCommand": "nohup npm start > /tmp/java-coach-ide.log 2>&1 &"
+  "postStartCommand": "bash .devcontainer/start-code-coach.sh",
+  "postAttachCommand": "bash .devcontainer/start-code-coach.sh"
 }
-
