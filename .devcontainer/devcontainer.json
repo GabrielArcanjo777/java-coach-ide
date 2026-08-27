@@ -1,14 +1,6 @@
 {
   "name": "Code Coach IDE",
-  "image": "mcr.microsoft.com/devcontainers/java:1-21-bookworm",
-  "features": {
-    "ghcr.io/devcontainers/features/node:1": {
-      "version": "lts"
-    },
-    "ghcr.io/devcontainers/features/dotnet:2": {
-      "version": "8.0"
-    }
-  },
+  "image": "mcr.microsoft.com/devcontainers/universal:2",
   "containerEnv": {
     "HOST": "0.0.0.0",
     "PORT": "4173"
