@@ -12,6 +12,9 @@ main { display:grid; grid-template-columns:330px 1fr; gap:20px; padding:24px 5vw
 .steps { padding:20px; align-self:start; position:sticky; top:18px; }
 .steps h2 { margin:0 0 16px; font-size:18px; }
 .steps select { width:100%; margin:8px 0 12px; padding:10px; color:var(--text); background:#0e141b; border:1px solid var(--line); border-radius:9px; }
+.language-tabs { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:8px 0 18px; padding:4px; background:#0e141b; border:1px solid var(--line); border-radius:11px; }
+.language-tab { color:var(--muted); background:transparent; }
+.language-tab.active { color:#071111; background:var(--cyan); }
 .mission { color:var(--muted); font-size:13px; line-height:1.45; margin-bottom:14px; }
 .statement,.concept-guide { margin:10px 0; padding:11px 12px; border:1px solid var(--line); border-radius:10px; background:#111820; }
 .statement summary,.concept-guide summary { font-weight:800; color:var(--text); }
@@ -65,3 +68,4 @@ textarea { width:100%; resize:vertical; border:0; outline:0; background:#0e141b;
 pre { white-space:pre-wrap; overflow:auto; min-height:76px; color:#c9d6df; font:14px/1.5 Consolas,monospace; }
 .hint { padding:12px 14px; border-radius:10px; background:#122a2b; color:#a9ebe6; border:1px solid #285554; line-height:1.45; }
 @media (max-width:850px){ header{align-items:flex-start;gap:16px}.focus{display:none} main{grid-template-columns:1fr}.steps{position:static}.bottom-grid{grid-template-columns:1fr} }
+
