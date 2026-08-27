@@ -1,9 +1,12 @@
 {
-  "name": "Java Coach IDE",
+  "name": "Code Coach IDE",
   "image": "mcr.microsoft.com/devcontainers/java:1-21-bookworm",
   "features": {
     "ghcr.io/devcontainers/features/node:1": {
       "version": "lts"
+    },
+    "ghcr.io/devcontainers/features/dotnet:2": {
+      "version": "8.0"
     }
   },
   "containerEnv": {
@@ -13,10 +16,11 @@
   "forwardPorts": [4173],
   "portsAttributes": {
     "4173": {
-      "label": "Java Coach IDE",
+      "label": "Code Coach IDE",
       "onAutoForward": "openBrowser",
       "visibility": "private"
     }
   },
   "postStartCommand": "nohup npm start > /tmp/java-coach-ide.log 2>&1 &"
 }
+
