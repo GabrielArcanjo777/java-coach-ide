@@ -7,6 +7,7 @@ const { spawn } = require('child_process');
 const PORT = Number(process.env.PORT || 4173);
 const HOST = process.env.HOST || '127.0.0.1';
 const PUBLIC = path.join(__dirname, 'public');
+const JAVA_TIMEOUT_MS = 5000;
 
 function send(res, status, body, type = 'application/json; charset=utf-8') {
   res.writeHead(status, { 'Content-Type': type, 'Cache-Control': 'no-store' });
@@ -49,6 +50,16 @@ function run(command, args, options, input = '', timeoutMs = 10000) {
   });
 }
 
+// Limpeza é melhor esforço: no Windows a pasta pode ficar presa por um
+// instante após o processo fechar, e isso não deve virar erro 500.
+function removeTemp(dir) {
+  try {
+    fs.rmSync(dir, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 });
+  } catch {
+    // o sistema limpa a pasta temporária depois
+  }
+}
+
 function classNameOf(code) {
   const publicMatch = code.match(/public\s+(?:final\s+)?class\s+([A-Za-z_$][\w$]*)/);
   const anyMatch = code.match(/\bclass\s+([A-Za-z_$][\w$]*)/);
@@ -84,7 +95,7 @@ async function validate(code, stdin) {
       const detail = compiled.stderr || compiled.stdout;
       return { phase: 'compilacao', ok: false, detail, hint: coachHint(detail) };
     }
-    const executed = await run('java', ['-cp', temp, className], { cwd: temp }, stdin || '');
+    const executed = await run('java', ['-cp', temp, className], { cwd: temp }, stdin || '', JAVA_TIMEOUT_MS);
     if (executed.timedOut) {
       return { phase: 'execucao', ok: false, output: executed.stdout, detail: 'A execução ultrapassou 5 segundos.', hint: coachHint('timed out') };
     }
@@ -99,7 +110,7 @@ async function validate(code, stdin) {
       hint: 'Compilou e executou. Agora compare a saída com o enunciado e teste um caso de borda.'
     };
   } finally {
-    fs.rmSync(temp, { recursive: true, force: true });
+    removeTemp(temp);
   }
 }
 
@@ -137,12 +148,31 @@ async function validateCsharp(code, stdin) {
     }
     return { phase: 'concluido', ok: true, output: executed.stdout || '(O programa terminou sem imprimir nada.)', hint: 'Compilou e executou. Agora compare a saída com o enunciado e teste um caso de borda.' };
   } finally {
-    fs.rmSync(temp, { recursive: true, force: true });
+    removeTemp(temp);
   }
 }
 
-const server = http.createServer(async (req, res) => {
+// /api/validate compila e EXECUTA código. Sem esta checagem, qualquer site
+// aberto no navegador poderia mandar um POST text/plain (sem preflight de
+// CORS) para 127.0.0.1 e rodar código nesta máquina.
+function sameOrigin(req) {
+  const type = String(req.headers['content-type'] || '').split(';')[0].trim();
+  if (type !== 'application/json') return false;
+  const site = req.headers['sec-fetch-site'];
+  if (site) return site === 'same-origin' || site === 'none';
+  const origin = req.headers.origin;
+  if (!origin) return true; // cliente fora do navegador (curl, testes)
+  try {
+    const url = new URL(origin);
+    return url.host === req.headers.host || ['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname);
+  } catch {
+    return false;
+  }
+}
+
+async function handle(req, res) {
   if (req.method === 'POST' && req.url === '/api/validate') {
+    if (!sameOrigin(req)) return send(res, 403, { error: 'Origem não permitida.' });
     try {
       const payload = JSON.parse(await collect(req));
       if (typeof payload.code !== 'string' || payload.code.length > 100_000) {
@@ -155,18 +185,31 @@ const server = http.createServer(async (req, res) => {
     }
   }
 
-  const requested = req.url === '/' ? '/index.html' : req.url.split('?')[0];
+  let requested;
+  try {
+    requested = req.url === '/' ? '/index.html' : decodeURIComponent(req.url.split('?')[0]);
+  } catch {
+    return send(res, 400, 'Caminho inválido', 'text/plain; charset=utf-8');
+  }
   const safe = path.normalize(requested).replace(/^(\.\.[/\\])+/, '');
   const file = path.join(PUBLIC, safe);
-  if (!file.startsWith(PUBLIC) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
+  if (!file.startsWith(PUBLIC + path.sep) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
     return send(res, 404, 'Não encontrado', 'text/plain; charset=utf-8');
   }
   const ext = path.extname(file);
   const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8' };
   send(res, 200, fs.readFileSync(file), types[ext] || 'application/octet-stream');
-});
+}
 
-server.listen(PORT, HOST, () => {
-  console.log(`Code Coach IDE: http://${HOST}:${PORT}`);
-});
+function createServer() {
+  return http.createServer(handle);
+}
+
+if (require.main === module) {
+  createServer().listen(PORT, HOST, () => {
+    console.log(`Code Coach IDE: http://${HOST}:${PORT}`);
+  });
+}
+
+module.exports = { createServer, classNameOf, sameOrigin, JAVA_TIMEOUT_MS };
 
