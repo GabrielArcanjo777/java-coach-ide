@@ -1,0 +1,19 @@
+# Decisões
+
+## D-001 — Pista em vez de resposta
+
+**Por quê:** o objetivo é aprender a ler o erro. A pista aponta a linha e a pergunta certa; a solução continua com o aluno.
+
+## D-002 — Servidor sem dependências
+
+**Por quê:** `http`, `child_process` e `fs` do Node bastam. Instala em qualquer lugar, inclusive no Codespaces, sem `npm install`.
+
+## D-003 — Compilar de verdade, não simular
+
+**Por quê:** a mensagem que o aluno vai ver no trabalho e na prova é a do `javac`. Simular o compilador ensinaria outra coisa.
+
+## D-004 — Endpoint que executa código só aceita a própria página
+
+**Por quê:** servidor em `127.0.0.1` não é privado; uma página qualquer consegue mandar POST `text/plain` para ele sem preflight. Como o endpoint roda código, isso seria execução remota.
+
+**Consequência:** exige `application/json` e `Sec-Fetch-Site: same-origin` (funciona também no Codespaces, onde a origem não é `localhost`); sem esse cabeçalho, exige `Origin` local.
