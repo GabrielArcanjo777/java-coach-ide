@@ -2,7 +2,7 @@
 
 Mini-IDE no navegador para praticar exercícios introdutórios de **Java** (e C#) com pistas graduais: ela compila, roda e explica o erro, mas não entrega a solução.
 
-Projeto pessoal de estudo, feito para treinar lógica de programação da faculdade.
+Projeto pessoal de estudo, para treinar lógica de programação.
 
 ## O problema
 
