@@ -40,7 +40,7 @@ const exerciseDetails = [
   ['Crie um programa em Java que solicite ao usuário seu nome completo, idade, nome da mãe e nome do pai. O programa deve exibir as informações de forma organizada e verificar se o nome do usuário tem mais letras que o nome da mãe ou do pai.', 'Use Scanner para todas as entradas.\nCompare os tamanhos das Strings.\nExiba as informações de forma organizada.'],
   ['Solicite quatro notas bimestrais. Calcule a média e informe se o usuário foi aprovado (média maior ou igual a 7), está em recuperação (média entre 5 e 6,9) ou foi reprovado (média menor que 5).', 'Use Scanner.\nCalcule a média aritmética.\nVerifique corretamente as três condições.'],
   ['Peça um valor em reais e uma moeda de destino: dólar, euro ou libra. Converta o valor usando taxas de câmbio predefinidas no código.', 'Use Scanner.\nDefina as taxas no código.\nMostre o resultado com duas casas decimais.'],
-  ['Solicite a data de nascimento do usuário — dia, mês e ano — e calcule sua idade total em dias.', 'Use Scanner.\nConsidere os anos bissextos.\nExiba o total de dias.'],
+  ['Solicite a data de nascimento do usuário (dia, mês e ano) e calcule sua idade total em dias.', 'Use Scanner.\nConsidere os anos bissextos.\nExiba o total de dias.'],
   ['Solicite o valor de uma compra. Acima de R$ 1.000, aplique 10% de desconto; entre R$ 500 e R$ 1.000, aplique 5%; abaixo de R$ 500, não aplique desconto.', 'Use estruturas condicionais.\nMostre valor original, desconto e valor final.'],
   ['Peça um ano ao usuário e verifique se ele é bissexto.', 'Use estruturas condicionais.\nAplique corretamente as regras de ano bissexto.\nMostre uma mensagem clara.'],
   ['Solicite o salário bruto anual e calcule o imposto de renda usando faixas e alíquotas progressivas definidas no código.', 'Use estruturas condicionais.\nCalcule o imposto progressivamente.\nMostre imposto e salário líquido.'],
@@ -120,11 +120,11 @@ function renderExercise() {
   statementText.textContent = item.statement;
   requirementsText.textContent = `O exercício espera:\n${item.requirements}`;
   question.textContent = item.questions[questionIndex];
-  questionLevel.textContent = `PERGUNTA ${questionIndex + 1} DE ${item.questions.length}`;
+  questionLevel.textContent = `Pergunta ${questionIndex + 1} de ${item.questions.length}`;
   reflection.value = localStorage.getItem(answerKey()) || '';
   previousQuestion.disabled = questionIndex === 0;
   const isLast = questionIndex === item.questions.length - 1;
-  nextQuestion.textContent = isLast ? 'Ir para o código →' : 'Próxima →';
+  nextQuestion.textContent = isLast ? 'Ir para o código' : 'Próxima';
   sprintText.textContent = isLast ? 'Responda e implemente somente a primeira microetapa.' : 'Responda à pergunta atual antes de programar.';
   loadMemory();
 }
@@ -140,7 +140,7 @@ for (const section of Object.keys(memoryFields)) {
   memoryFields[section].addEventListener('input', () => saveMemory(section));
   memoryChecks[section].addEventListener('change', () => saveMemory(section));
 }
-exercise.addEventListener('change', () => { questionIndex = 0; renderExercise(); });
+exercise.addEventListener('change', () => { questionIndex = 0; dynamicInputs.replaceChildren(); renderExercise(); });
 exercise.addEventListener('change', () => localStorage.setItem(`codeCoach.${language}.selectedExercise`, exercise.value));
 reflection.addEventListener('input', () => localStorage.setItem(answerKey(), reflection.value));
 previousQuestion.addEventListener('click', () => {
@@ -159,24 +159,32 @@ nextQuestion.addEventListener('click', () => {
   }
 });
 
+const draftKey = () => `codeCoach.${language}.draft`;
+const saveDraft = () => localStorage.setItem(draftKey(), code.value);
+const loadDraft = () => { code.value = localStorage.getItem(draftKey()) || starters[language]; };
+
+function setStatus(text, color = 'yellow') {
+  status.textContent = text;
+  status.style.color = `var(--${color})`;
+}
+
 function switchLanguage(nextLanguage) {
   if (nextLanguage === language) return;
-  localStorage.setItem(`codeCoach.${language}.draft`, code.value);
+  saveDraft();
   language = nextLanguage;
   questionIndex = 0;
-  javaTab.classList.toggle('active', language === 'java');
-  csharpTab.classList.toggle('active', language === 'csharp');
-  javaTab.setAttribute('aria-selected', String(language === 'java'));
-  csharpTab.setAttribute('aria-selected', String(language === 'csharp'));
+  javaTab.setAttribute('aria-pressed', String(language === 'java'));
+  csharpTab.setAttribute('aria-pressed', String(language === 'csharp'));
   fileName.textContent = language === 'java' ? 'Main.java' : 'Program.cs';
   code.setAttribute('aria-label', language === 'java' ? 'Código Java' : 'Código C#');
   inputApi.textContent = language === 'java' ? 'Scanner' : 'Console.ReadLine()';
   outputApi.textContent = language === 'java' ? 'System.out' : 'Console.WriteLine()';
   inputHelp.textContent = language === 'java' ? 'A IDE detecta as leituras do Scanner e cria um campo para cada resposta.' : 'A IDE detecta as leituras com Console.ReadLine() e cria um campo para cada resposta.';
-  code.value = localStorage.getItem(`codeCoach.${language}.draft`) || starters[language];
+  loadDraft();
+  errorLine = null;
   dynamicInputs.replaceChildren();
   output.textContent = 'Escreva sua tentativa e clique em Validar.';
-  status.textContent = 'Aguardando tentativa';
+  setStatus('Aguardando tentativa');
   populateExercises();
   const selected = localStorage.getItem(`codeCoach.${language}.selectedExercise`);
   if (selected && exercise.options[Number(selected)]) exercise.value = selected;
@@ -187,6 +195,7 @@ javaTab.addEventListener('click', () => switchLanguage('java'));
 csharpTab.addEventListener('click', () => switchLanguage('csharp'));
 
 renderExercise();
+loadDraft();
 
 const snippets = {
   sout: { code: 'System.out.println();', back: 2 },
@@ -235,6 +244,7 @@ function applySnippet() {
   activeSnippet = null;
   autocomplete.hidden = true;
   updateLineNumbers();
+  saveDraft();
   return true;
 }
 
@@ -250,16 +260,22 @@ function updateLineNumbers() {
 }
 
 code.addEventListener('input', () => { errorLine = null; updateLineNumbers(); updateAutocomplete(); });
-code.addEventListener('input', () => localStorage.setItem(`codeCoach.${language}.draft`, code.value));
+code.addEventListener('input', saveDraft);
 code.addEventListener('scroll', () => { lineNumbers.scrollTop = code.scrollTop; });
 
 code.addEventListener('keydown', event => {
-  if (event.key === 'Tab') {
+  if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
+    event.preventDefault();
+    run.click();
+    return;
+  }
+  if (event.key === 'Tab' && !event.shiftKey) { // Shift+Tab continua saindo do editor
     event.preventDefault();
     if (applySnippet()) return;
     const start = code.selectionStart;
     code.setRangeText('    ', start, code.selectionEnd, 'end');
     updateLineNumbers();
+    saveDraft();
   }
   if (event.key === 'Enter') {
     event.preventDefault();
@@ -276,8 +292,8 @@ code.addEventListener('keydown', event => {
       code.setRangeText(`\n${base}${extra}`, start, code.selectionEnd, 'end');
     }
     updateLineNumbers();
+    saveDraft();
   }
-  if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') run.click();
 });
 
 function formatJava(source) {
@@ -296,6 +312,7 @@ function formatJava(source) {
 
 format.addEventListener('click', () => {
   code.value = formatJava(code.value);
+  saveDraft();
   errorLine = null;
   updateLineNumbers();
   hint.textContent = 'Indentação organizada. Nenhuma instrução do programa foi alterada.';
@@ -364,16 +381,37 @@ function quickChecks(source) {
   return warnings;
 }
 
+// Monta a entrada do programa. Devolve null quando os campos acabaram de aparecer e ainda estão vazios:
+// rodar assim daria um erro de entrada que não é culpa do código.
+function programInput() {
+  if (stdin.value) return stdin.value.endsWith('\n') ? stdin.value : `${stdin.value}\n`;
+  const readsInput = language === 'java' ? code.value.includes('Scanner') : code.value.includes('Console.ReadLine');
+  if (!readsInput) return '';
+  const before = dynamicInputs.querySelectorAll('[data-scanner-input]').length;
+  const total = detectProgramInputs(); // de novo a cada validação: o código pode ter ganhado leituras
+  if (!total) return '';
+  const values = [...dynamicInputs.querySelectorAll('[data-scanner-input]')].map(input => input.value);
+  if (total !== before && !values.some(Boolean)) return null;
+  return `${values.join('\n')}\n`;
+}
+
+const phaseNames = { compilacao: 'Erro de compilação', execucao: 'Erro na execução', ambiente: 'Falta instalar' };
+
 run.addEventListener('click', async () => {
+  const simulatedInput = programInput();
+  if (simulatedInput === null) {
+    setStatus('Faltam as entradas');
+    output.textContent = 'Seu código lê dados do usuário. Preencha os campos em "Entrada simulada" e valide de novo.';
+    hint.textContent = 'Para testar com a entrada vazia, é só validar de novo.';
+    dynamicInputs.querySelector('[data-scanner-input]').focus();
+    return;
+  }
   run.disabled = true;
-  status.textContent = 'Validando…';
+  setStatus('Validando…');
+  output.classList.remove('compiler');
   output.textContent = 'Compilando e executando sua tentativa…';
-  hint.textContent = 'Respire. Vamos observar um obstáculo por vez.';
+  hint.textContent = '';
   try {
-    const hasInputCall = language === 'java' ? code.value.includes('Scanner') : code.value.includes('Console.ReadLine');
-    if (!dynamicInputs.querySelector('[data-scanner-input]') && hasInputCall) detectProgramInputs();
-    const detectedValues = [...dynamicInputs.querySelectorAll('[data-scanner-input]')].map(input => input.value);
-    const simulatedInput = detectedValues.length ? `${detectedValues.join('\n')}\n` : stdin.value;
     const response = await fetch('/api/validate', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -381,19 +419,18 @@ run.addEventListener('click', async () => {
     });
     const result = await response.json();
     if (!response.ok) throw new Error(result.error || 'Falha na validação');
-    status.textContent = result.ok ? '✓ Executou' : `Ajuste de ${result.phase}`;
+    setStatus(result.ok ? 'Compilou e executou' : phaseNames[result.phase], result.ok ? 'green' : 'yellow');
     const lineMatch = String(result.detail || '').match(language === 'java' ? /\.java:(\d+):/ : /Program\.cs\((\d+),/);
     errorLine = lineMatch ? Number(lineMatch[1]) : null;
     updateLineNumbers();
     output.textContent = [result.output, result.detail].filter(Boolean).join('\n\n') || '(sem saída)';
+    output.classList.toggle('compiler', result.phase === 'compilacao');
     const warnings = quickChecks(code.value);
     hint.textContent = [result.hint, ...warnings.map(item => `Revisão preventiva: ${item}`)].join('\n');
-    status.style.color = result.ok ? 'var(--green)' : 'var(--yellow)';
   } catch (error) {
-    status.textContent = 'Falha da mini-IDE';
-    output.textContent = error.message;
-    hint.textContent = 'Seu código foi preservado. Verifique se o servidor local continua aberto.';
-    status.style.color = 'var(--red)';
+    setStatus('Não deu para validar', 'red');
+    output.textContent = error instanceof TypeError ? 'O servidor local não respondeu.' : error.message;
+    hint.textContent = 'Seu código está salvo. Confira se o npm start continua aberto no terminal e valide de novo.';
   } finally {
     run.disabled = false;
   }
