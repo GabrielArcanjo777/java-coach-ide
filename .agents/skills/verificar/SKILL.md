@@ -9,7 +9,7 @@ description: Roda os testes do servidor e um teste real de compilação. Use ant
 npm test
 ```
 
-Os testes não precisam de JDK: cobrem bloqueio de origem, arquivos estáticos e nome da classe.
+Sem JDK, os 3 testes que compilam Java são pulados; os outros cobrem bloqueio de origem, arquivos estáticos, nome da classe e a página.
 
 Se mexeu na execução, confira também com um JDK instalado:
 
