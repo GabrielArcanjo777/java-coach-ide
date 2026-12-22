@@ -8,6 +8,8 @@ const PORT = Number(process.env.PORT || 4173);
 const HOST = process.env.HOST || '127.0.0.1';
 const PUBLIC = path.join(__dirname, 'public');
 const JAVA_TIMEOUT_MS = 5000;
+// No Windows o Java usa a página de código do sistema, e "Olá" chegaria quebrado ao navegador.
+const JAVA_UTF8 = ['-Dfile.encoding=UTF-8', '-Dstdout.encoding=UTF-8', '-Dstderr.encoding=UTF-8'];
 
 function send(res, status, body, type = 'application/json; charset=utf-8') {
   res.writeHead(status, { 'Content-Type': type, 'Cache-Control': 'no-store' });
@@ -40,7 +42,7 @@ function run(command, args, options, input = '', timeoutMs = 10000) {
     child.stderr.on('data', b => { if (stderr.length < 80_000) stderr += b; });
     child.on('error', err => {
       clearTimeout(timer);
-      resolve({ code: -1, stdout, stderr: err.message, timedOut });
+      resolve({ code: -1, stdout, stderr: err.message, timedOut, missing: err.code === 'ENOENT' });
     });
     child.on('close', code => {
       clearTimeout(timer);
@@ -60,10 +62,24 @@ function removeTemp(dir) {
   }
 }
 
-function classNameOf(code) {
+// Nome do arquivo e da classe a executar: a pública; sem ela, a que contém o main.
+function classNameOf(source) {
+  const code = source.replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, ' '); // "class" em comentário não conta
   const publicMatch = code.match(/public\s+(?:final\s+)?class\s+([A-Za-z_$][\w$]*)/);
-  const anyMatch = code.match(/\bclass\s+([A-Za-z_$][\w$]*)/);
-  return (publicMatch || anyMatch || [])[1] || 'Main';
+  if (publicMatch) return publicMatch[1];
+  const beforeMain = code.split(/\bstatic\s+void\s+main\b/);
+  const names = [...(beforeMain.length > 1 ? beforeMain[0] : code).matchAll(/\bclass\s+([A-Za-z_$][\w$]*)/g)].map(match => match[1]);
+  return (beforeMain.length > 1 ? names.at(-1) : names[0]) || 'Main';
+}
+
+// Compilador que não está instalado não é erro do aluno: diz o que falta em vez de mandar olhar a linha.
+function missingTool(command, install) {
+  return {
+    phase: 'ambiente',
+    ok: false,
+    detail: `Não encontrei o comando "${command}" neste computador.`,
+    hint: `Seu código não tem culpa. ${install} Depois abra outro terminal, rode npm start de novo e valide.`
+  };
 }
 
 function coachHint(text) {
@@ -87,15 +103,16 @@ function coachHint(text) {
 async function validate(code, stdin) {
   const className = classNameOf(code);
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'java-coach-'));
-  const file = path.join(temp, `${className}.java`);
-  fs.writeFileSync(file, code, 'utf8');
+  const file = `${className}.java`; // nome relativo: a mensagem do javac sai "Main.java:5", sem a pasta temporária
+  fs.writeFileSync(path.join(temp, file), code, 'utf8');
   try {
-    const compiled = await run('javac', ['-encoding', 'UTF-8', file], { cwd: temp });
+    const compiled = await run('javac', [...JAVA_UTF8.map(flag => `-J${flag}`), '-encoding', 'UTF-8', file], { cwd: temp });
+    if (compiled.missing) return missingTool('javac', 'Instale um JDK e confira com javac -version.');
     if (compiled.code !== 0) {
       const detail = compiled.stderr || compiled.stdout;
       return { phase: 'compilacao', ok: false, detail, hint: coachHint(detail) };
     }
-    const executed = await run('java', ['-cp', temp, className], { cwd: temp }, stdin || '', JAVA_TIMEOUT_MS);
+    const executed = await run('java', [...JAVA_UTF8, '-cp', temp, className], { cwd: temp }, stdin || '', JAVA_TIMEOUT_MS);
     if (executed.timedOut) {
       return { phase: 'execucao', ok: false, output: executed.stdout, detail: 'A execução ultrapassou 5 segundos.', hint: coachHint('timed out') };
     }
@@ -135,6 +152,7 @@ async function validateCsharp(code, stdin) {
   fs.writeFileSync(path.join(temp, 'Program.cs'), code, 'utf8');
   try {
     const built = await run('dotnet', ['build', project, '--nologo', '--verbosity', 'quiet'], { cwd: temp }, '', 15000);
+    if (built.missing) return missingTool('dotnet', 'Instale o .NET 8 SDK e confira com dotnet --version.');
     if (built.code !== 0) {
       const detail = built.stderr || built.stdout;
       return { phase: 'compilacao', ok: false, detail, hint: csharpCoachHint(detail) };
@@ -173,9 +191,14 @@ function sameOrigin(req) {
 async function handle(req, res) {
   if (req.method === 'POST' && req.url === '/api/validate') {
     if (!sameOrigin(req)) return send(res, 403, { error: 'Origem não permitida.' });
+    let payload;
     try {
-      const payload = JSON.parse(await collect(req));
-      if (typeof payload.code !== 'string' || payload.code.length > 100_000) {
+      payload = JSON.parse(await collect(req));
+    } catch {
+      return send(res, 400, { error: 'O pedido não é um JSON válido.' });
+    }
+    try {
+      if (typeof payload?.code !== 'string' || payload.code.length > 100_000) {
         return send(res, 400, { error: 'Código inválido ou grande demais.' });
       }
       const validator = payload.language === 'csharp' ? validateCsharp : validate;
