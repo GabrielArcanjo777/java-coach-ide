@@ -16,4 +16,4 @@
 
 **Por quê:** servidor em `127.0.0.1` não é privado; uma página qualquer consegue mandar POST `text/plain` para ele sem preflight. Como o endpoint roda código, isso seria execução remota.
 
-**Consequência:** exige `application/json` e `Sec-Fetch-Site: same-origin` (funciona também no Codespaces, onde a origem não é `localhost`); sem esse cabeçalho, exige `Origin` local.
+**Consequência:** exige `application/json` e `Sec-Fetch-Site: same-origin` (funciona também no Codespaces, onde a origem não é `localhost`); sem esse cabeçalho, exige `Origin` local. Escutando só nesta máquina, o `Host` também precisa ser `127.0.0.1` ou `localhost`: num DNS rebinding a origem parece a mesma, e só o nome entrega.
