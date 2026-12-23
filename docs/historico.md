@@ -13,3 +13,4 @@ Tirado do `git log`.
 - **22/dez/2026**: versão do site, com o Java compilando e rodando no navegador; pistas em `public/coach.js`, usadas pelos dois; 30 testes.
 - **22/dez/2026**: fonte própria (Camisa) e visual novo.
 - **22/dez/2026**: menos texto na tela, a pista entra como cartão e a página rola até o resultado.
+- **23/dez/2026**: botão Corrigir, com casos de teste para os 24 exercícios (12 de Java e 12 de C#); exercício resolvido fica marcado na lista; 37 testes.

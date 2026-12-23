@@ -79,7 +79,7 @@ test('laço infinito e compilador travado reiniciam o compilador', async () => {
 test('a página do site carrega o compilador antes do app e não deixa o código falar com fora', () => {
   const html = page(fs.readFileSync(path.join(__dirname, '..', 'public', 'index.html'), 'utf8'));
   const scripts = [...html.matchAll(/<script src="([^"]+)"/g)].map(match => match[1]);
-  assert.deepStrictEqual(scripts, ['coach.js', 'java/java-wasm.iife.js', 'java-no-navegador.js', 'app.js']);
+  assert.deepStrictEqual(scripts, ['casos.js', 'coach.js', 'java/java-wasm.iife.js', 'java-no-navegador.js', 'app.js']);
   assert.match(html, /default-src 'self'/);
   assert.ok(!/https?:/.test(html.match(/Content-Security-Policy" content="([^"]+)"/)[1]));
 });

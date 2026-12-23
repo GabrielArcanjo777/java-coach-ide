@@ -1,6 +1,8 @@
 const code = document.querySelector('#code');
 const stdin = document.querySelector('#stdin');
 const run = document.querySelector('#run');
+const grade = document.querySelector('#grade');
+const cases = document.querySelector('#cases');
 const format = document.querySelector('#format');
 const detectInputs = document.querySelector('#detectInputs');
 const dynamicInputs = document.querySelector('#dynamicInputs');
@@ -126,9 +128,12 @@ function renderExercise() {
   loadMemory();
 }
 
+const solvedKey = index => `codeCoach.${language}.exercise.${index}.feito`;
+const solved = index => localStorage.getItem(solvedKey(index)) === '1';
+
 function populateExercises() {
   exercise.replaceChildren();
-  exerciseSets[language].forEach((item, index) => exercise.add(new Option(item.title, String(index))));
+  exerciseSets[language].forEach((item, index) => exercise.add(new Option(solved(index) ? `${item.title} (feito)` : item.title, String(index))));
 }
 populateExercises();
 const initialSelectedExercise = localStorage.getItem('codeCoach.java.selectedExercise');
@@ -137,7 +142,7 @@ for (const section of Object.keys(memoryFields)) {
   memoryFields[section].addEventListener('input', () => saveMemory(section));
   memoryChecks[section].addEventListener('change', () => saveMemory(section));
 }
-exercise.addEventListener('change', () => { questionIndex = 0; dynamicInputs.replaceChildren(); renderExercise(); });
+exercise.addEventListener('change', () => { questionIndex = 0; dynamicInputs.replaceChildren(); clearCases(); renderExercise(); });
 exercise.addEventListener('change', () => localStorage.setItem(`codeCoach.${language}.selectedExercise`, exercise.value));
 reflection.addEventListener('input', () => localStorage.setItem(answerKey(), reflection.value));
 previousQuestion.addEventListener('click', () => {
@@ -179,7 +184,8 @@ function switchLanguage(nextLanguage) {
   loadDraft();
   errorLine = null;
   dynamicInputs.replaceChildren();
-  output.textContent = 'Escreva o código e clique em Validar.';
+  clearCases();
+  output.textContent = 'Escreva o código e clique em Corrigir.';
   setStatus('');
   populateExercises();
   const selected = localStorage.getItem(`codeCoach.${language}.selectedExercise`);
@@ -407,8 +413,102 @@ const validateCode = globalThis.validateInBrowser || validateOnServer;
 
 const phaseNames = { compilacao: 'Erro de compilação', execucao: 'Erro na execução', ambiente: 'Falta instalar' };
 
+function clearCases() {
+  cases.hidden = true;
+  cases.replaceChildren();
+  output.hidden = false;
+}
+
+/** O erro do programa aparece do mesmo jeito em Validar e em Corrigir: texto, pista e a linha marcada. */
+function showResult(result) {
+  const lineMatch = String(result.detail || '').match(language === 'java' ? /\.java:(\d+):/ : /Program\.cs\((\d+),/);
+  errorLine = lineMatch ? Number(lineMatch[1]) : null;
+  updateLineNumbers();
+  output.textContent = [result.output, result.detail].filter(Boolean).join('\n\n') || '(sem saída)';
+  output.classList.toggle('compiler', result.phase === 'compilacao');
+  const warnings = quickChecks(code.value);
+  hint.textContent = [result.hint, ...warnings.map(item => `Revisão preventiva: ${item}`)].join('\n');
+}
+
+function showFailure(error) {
+  setStatus('Não deu para validar', 'red');
+  const inBrowser = validateCode !== validateOnServer;
+  output.hidden = false;
+  output.textContent = !inBrowser && error instanceof TypeError ? 'O servidor local não respondeu.' : error.message;
+  hint.textContent = inBrowser
+    ? 'Seu código está salvo. Confira a conexão e valide de novo.'
+    : 'Seu código está salvo. Confira se o npm start continua aberto no terminal e valide de novo.';
+}
+
+/** Trava os botões enquanto o programa roda e leva a pessoa até o resultado. */
+async function busy(message, task) {
+  run.disabled = grade.disabled = true;
+  setStatus(message);
+  output.classList.remove('compiler');
+  hint.textContent = '';
+  try {
+    await task();
+  } catch (error) {
+    showFailure(error);
+  } finally {
+    run.disabled = grade.disabled = false;
+    document.querySelector('.result-card').scrollIntoView({ block: 'nearest' });
+  }
+}
+
+const element = (tag, className, text) => Object.assign(document.createElement(tag), { className, textContent: text });
+
+function showCase(item, { nome, entrada, saida, falha }) {
+  item.className = falha ? 'falhou' : 'passou';
+  if (!falha) return;
+  const details = document.createElement('details');
+  const typed = entrada.trim().split('\n');
+  const shown = typed.length > 12 ? `${typed.slice(0, 6).join('\n')}\n...` : typed.join('\n');
+  details.append(element('summary', '', 'Ver o que foi digitado e o que saiu'), element('pre', '', `Digitado:\n${shown}\n\nSaiu:\n${saida.trim() || '(nada)'}`));
+  item.append(element('p', 'motivo', falha), details);
+}
+
+grade.addEventListener('click', () => busy('Corrigindo…', async () => {
+  const selected = Number(exercise.value);
+  const tests = Casos.CASOS[language][selected].casos;
+  const items = tests.map(({ nome }) => { const item = document.createElement('li'); item.append(element('p', '', nome[0].toUpperCase() + nome.slice(1))); return item; });
+  cases.replaceChildren(...items);
+  cases.hidden = false;
+  output.hidden = true;
+  errorLine = null;
+  updateLineNumbers();
+  const outputs = [];
+  for (const [index, { entrada, nome }] of tests.entries()) {
+    setStatus(`Caso ${index + 1} de ${tests.length}…`);
+    const result = await validateCode({ language, code: code.value, stdin: entrada });
+    if (!result.ok) {
+      const before = Casos.corrigir(language, selected, outputs);
+      before.forEach((done, i) => showCase(items[i], done));
+      showResult(result);
+      output.hidden = false;
+      if (result.phase === 'execucao') items[index].className = 'falhou'; else clearCases();
+      setStatus(result.phase === 'execucao' ? `O programa parou no caso ${index + 1}` : phaseNames[result.phase], 'yellow');
+      return;
+    }
+    outputs.push(result.output === '(O programa terminou sem imprimir nada.)' ? '' : result.output);
+  }
+  const results = Casos.corrigir(language, selected, outputs);
+  results.forEach((done, i) => showCase(items[i], done));
+  const right = results.filter(({ falha }) => !falha).length;
+  if (right === tests.length) {
+    localStorage.setItem(solvedKey(selected), '1');
+    exercise.options[selected].text = `${exerciseSets[language][selected].title} (feito)`;
+    setStatus(`${right} de ${tests.length} certos`, 'green');
+    hint.textContent = selected + 1 < exercise.options.length ? 'Exercício resolvido. Pode ir para o próximo.' : 'Exercício resolvido, e era o último da lista.';
+  } else {
+    setStatus(`${right} de ${tests.length} certos`, 'yellow');
+    hint.textContent = 'Comece pelo primeiro caso com ✕: faça a conta no papel com aquela entrada e compare com o que saiu.';
+  }
+}));
+
 run.addEventListener('click', async () => {
   const simulatedInput = programInput();
+  clearCases();
   if (simulatedInput === null) {
     setStatus('Faltam as entradas');
     output.textContent = 'Seu código lê dados do usuário. Preencha os campos em "Entrada" e valide de novo.';
@@ -416,31 +516,10 @@ run.addEventListener('click', async () => {
     dynamicInputs.querySelector('[data-scanner-input]').focus();
     return;
   }
-  run.disabled = true;
-  setStatus('Validando…');
-  output.classList.remove('compiler');
   output.textContent = 'Compilando e executando sua tentativa…';
-  hint.textContent = '';
-  try {
+  await busy('Validando…', async () => {
     const result = await validateCode({ language, code: code.value, stdin: simulatedInput });
     setStatus(result.ok ? 'Compilou e executou' : phaseNames[result.phase], result.ok ? 'green' : 'yellow');
-    const lineMatch = String(result.detail || '').match(language === 'java' ? /\.java:(\d+):/ : /Program\.cs\((\d+),/);
-    errorLine = lineMatch ? Number(lineMatch[1]) : null;
-    updateLineNumbers();
-    output.textContent = [result.output, result.detail].filter(Boolean).join('\n\n') || '(sem saída)';
-    output.classList.toggle('compiler', result.phase === 'compilacao');
-    const warnings = quickChecks(code.value);
-    hint.textContent = [result.hint, ...warnings.map(item => `Revisão preventiva: ${item}`)].join('\n');
-  } catch (error) {
-    setStatus('Não deu para validar', 'red');
-    const inBrowser = validateCode !== validateOnServer;
-    output.textContent = !inBrowser && error instanceof TypeError ? 'O servidor local não respondeu.' : error.message;
-    hint.textContent = inBrowser
-      ? 'Seu código está salvo. Confira a conexão e valide de novo.'
-      : 'Seu código está salvo. Confira se o npm start continua aberto no terminal e valide de novo.';
-  } finally {
-    run.disabled = false;
-    document.querySelector('.result-card').scrollIntoView({ block: 'nearest' });
-  }
+    showResult(result);
+  });
 });
-
