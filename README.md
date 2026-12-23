@@ -4,7 +4,7 @@ Mini-IDE no navegador para praticar exercícios introdutórios de **Java** (e C#
 
 **[Usar no navegador](https://gabrielarcanjo777.github.io/java-coach-ide/)**: o Java compila e roda na própria página, sem instalar nada.
 
-![Tela da IDE: editor com a linha 8 marcada, a mensagem do javac e a pista logo abaixo](docs/tela.png)
+![Tela da IDE: cinco casos de teste, três certos e dois errados, com o que era esperado em cada um](docs/tela.png)
 
 Projeto pessoal de estudo, para treinar lógica de programação.
 
