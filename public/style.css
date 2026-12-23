@@ -5,6 +5,7 @@ button,select,input { font:inherit; }
 :focus-visible { outline:2px solid var(--cyan); outline-offset:2px; }
 header { padding:24px 5vw 18px; border-bottom:1px solid var(--line); }
 h1 { margin:0 0 4px; font-size:clamp(28px,3vw,36px); letter-spacing:-.02em; }
+a { color:var(--cyan); }
 .subtitle,.help { margin:0; color:var(--muted); }
 main { display:grid; grid-template-columns:330px minmax(0,1fr); gap:20px; padding:24px 5vw 40px; }
 .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; }

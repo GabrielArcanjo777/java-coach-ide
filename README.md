@@ -2,6 +2,8 @@
 
 Mini-IDE no navegador para praticar exercícios introdutórios de **Java** (e C#) com pistas graduais: ela compila, roda e explica o erro, mas não entrega a solução.
 
+**[Usar no navegador](https://gabrielarcanjo777.github.io/java-coach-ide/)**: o Java compila e roda na própria página, sem instalar nada.
+
 ![Tela da IDE: editor com a linha 8 marcada, a mensagem do javac e a pista logo abaixo](docs/tela.png)
 
 Projeto pessoal de estudo, para treinar lógica de programação.
@@ -33,12 +35,22 @@ Requisitos: Node.js 18+ e um JDK (`java` e `javac` no PATH). Para C#, o .NET 8 S
 git clone https://github.com/GabrielArcanjo777/java-coach-ide.git
 cd java-coach-ide
 npm start      # http://127.0.0.1:4173 (não precisa de npm install)
-npm test       # 25 testes; os 9 que rodam Java são pulados se não houver JDK
+npm test       # 30 testes; os 9 que rodam Java são pulados se não houver JDK
 ```
 
 Para ver uma pista em ação, apague um ponto e vírgula do código inicial e clique em Validar.
 
 Ou abra no GitHub Codespaces: o `.devcontainer/` já sobe o servidor e abre a porta (privada).
+
+## Versão do site
+
+O site não tem servidor. O `javac` e o [TeaVM](https://teavm.org), compilados para WebAssembly no pacote [`@live-codes/java-wasm`](https://github.com/live-codes/java), rodam no navegador de quem abre a página; as pistas são as mesmas (`public/coach.js`).
+
+```bash
+node scripts/montar-site.js    # monta em dist/site, que vai para a branch gh-pages
+```
+
+Diferenças para a versão instalada: só Java, sem C#; faltam alguns métodos da biblioteca (`System.exit`, por exemplo), e a pista avisa quando é esse o caso; o limite é de 15 s, contando a compilação.
 
 ## Limitações
 
@@ -57,7 +69,8 @@ Ou abra no GitHub Codespaces: o `.devcontainer/` já sobe o servidor e abre a po
 
 ```text
 server.js         servidor HTTP, compilação/execução e pistas
-public/           interface (HTML, CSS, JS)
+public/           interface (HTML, CSS, JS) e as pistas (coach.js)
+web/, scripts/    versão do site
 tests/            testes com node:test
 .devcontainer/    Codespaces com Java e .NET
 AGENTS.md         regras para quem for mexer no código

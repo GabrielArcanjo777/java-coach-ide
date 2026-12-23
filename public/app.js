@@ -395,6 +395,20 @@ function programInput() {
   return `${values.join('\n')}\n`;
 }
 
+async function validateOnServer(attempt) {
+  const response = await fetch('/api/validate', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(attempt)
+  });
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error || 'Falha na validação');
+  return result;
+}
+
+// No site não há servidor: web/java-no-navegador.js compila e roda aqui mesmo.
+const validateCode = globalThis.validateInBrowser || validateOnServer;
+
 const phaseNames = { compilacao: 'Erro de compilação', execucao: 'Erro na execução', ambiente: 'Falta instalar' };
 
 run.addEventListener('click', async () => {
@@ -412,13 +426,7 @@ run.addEventListener('click', async () => {
   output.textContent = 'Compilando e executando sua tentativa…';
   hint.textContent = '';
   try {
-    const response = await fetch('/api/validate', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ language, code: code.value, stdin: simulatedInput })
-    });
-    const result = await response.json();
-    if (!response.ok) throw new Error(result.error || 'Falha na validação');
+    const result = await validateCode({ language, code: code.value, stdin: simulatedInput });
     setStatus(result.ok ? 'Compilou e executou' : phaseNames[result.phase], result.ok ? 'green' : 'yellow');
     const lineMatch = String(result.detail || '').match(language === 'java' ? /\.java:(\d+):/ : /Program\.cs\((\d+),/);
     errorLine = lineMatch ? Number(lineMatch[1]) : null;
@@ -429,8 +437,11 @@ run.addEventListener('click', async () => {
     hint.textContent = [result.hint, ...warnings.map(item => `Revisão preventiva: ${item}`)].join('\n');
   } catch (error) {
     setStatus('Não deu para validar', 'red');
-    output.textContent = error instanceof TypeError ? 'O servidor local não respondeu.' : error.message;
-    hint.textContent = 'Seu código está salvo. Confira se o npm start continua aberto no terminal e valide de novo.';
+    const inBrowser = validateCode !== validateOnServer;
+    output.textContent = !inBrowser && error instanceof TypeError ? 'O servidor local não respondeu.' : error.message;
+    hint.textContent = inBrowser
+      ? 'Seu código está salvo. Confira a conexão e valide de novo.'
+      : 'Seu código está salvo. Confira se o npm start continua aberto no terminal e valide de novo.';
   } finally {
     run.disabled = false;
   }
