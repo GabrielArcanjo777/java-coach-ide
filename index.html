@@ -67,7 +67,8 @@
           <strong id="fileName">Main.java</strong>
           <div class="editor-actions">
             <button id="format" class="secondary">Formatar</button>
-            <button id="run">Validar</button>
+            <button id="run" class="secondary">Validar</button>
+            <button id="grade">Corrigir</button>
           </div>
         </div>
         <div class="editor-body">
@@ -82,7 +83,7 @@ public class Main {
 }</textarea>
           <div id="autocomplete" class="autocomplete" hidden></div>
         </div>
-        <p id="editorKeys" class="editor-keys"><kbd>Ctrl</kbd> + <kbd>Enter</kbd> valida. <kbd>Shift</kbd> + <kbd>Tab</kbd> sai do editor.</p>
+        <p id="editorKeys" class="editor-keys"><kbd>Ctrl</kbd> + <kbd>Enter</kbd> valida com a sua entrada. <kbd>Shift</kbd> + <kbd>Tab</kbd> sai do editor.</p>
       </div>
 
       <div class="bottom-grid">
@@ -98,13 +99,15 @@ public class Main {
         </div>
         <div class="card result-card" aria-live="polite">
           <div class="result-head"><h2 class="panel-title">Resultado</h2><span id="status"></span></div>
-          <pre id="output">Escreva o código e clique em Validar.</pre>
+          <ol id="cases" class="cases" hidden></ol>
+          <pre id="output">Escreva o código e clique em Corrigir.</pre>
           <div id="hint" class="hint"></div>
         </div>
       </div>
     </section>
   </main>
 
+  <script src="casos.js"></script>
   <script src="coach.js"></script>
   <script src="java/java-wasm.iife.js"></script>
   <script src="java-no-navegador.js"></script>
