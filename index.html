@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' blob: 'unsafe-eval'; style-src 'self' 'unsafe-inline'; worker-src blob:; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Code Coach: pistas para exercícios de Java e C#</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Code Coach</h1>
+    <p class="subtitle">Escreva o código, valide e receba uma pista sobre o erro. A resposta fica com você.</p>
+    <p class="subtitle">O Java compila e roda no seu navegador. <a href="https://github.com/GabrielArcanjo777/java-coach-ide">Código no GitHub</a></p>
+  </header>
+
+  <main>
+    <aside class="card steps">
+      <span id="languageLabel" class="panel-title">Linguagem</span>
+      <div class="language-tabs" role="group" aria-labelledby="languageLabel">
+        <button id="javaTab" class="language-tab" aria-pressed="true">Java</button>
+        <button id="csharpTab" class="language-tab" aria-pressed="false">C#</button>
+      </div>
+      <label for="exercise" class="panel-title">Exercício atual</label>
+      <select id="exercise"></select>
+      <div id="mission" class="mission"></div>
+      <details class="statement" open>
+        <summary>Enunciado completo</summary>
+        <p id="statementText"></p>
+        <p id="requirementsText" class="requirements"></p>
+      </details>
+      <details class="concept-guide">
+        <summary>O que são entrada, processamento e saída?</summary>
+        <p><strong>Entrada</strong> é toda informação que chega ao programa. Normalmente é o que o usuário digita no <code id="inputApi">Scanner</code>.</p>
+        <p><strong>Processamento</strong> é o que o programa faz com essas informações: calcular, comparar, converter ou repetir.</p>
+        <p><strong>Saída</strong> é o resultado mostrado pelo programa com <code id="outputApi">System.out</code>.</p>
+        <p class="analogy">Analogia: ingredientes, preparo e prato pronto.</p>
+      </details>
+      <div class="question-box">
+        <span id="questionLevel">Pergunta 1 de 4</span>
+        <strong id="question"></strong>
+        <label for="reflection">Sua resposta</label>
+        <textarea id="reflection" aria-describedby="question" placeholder="Responda em português. Ainda não precisa ser código."></textarea>
+        <div class="question-actions">
+          <button id="previousQuestion" class="secondary">Voltar</button>
+          <button id="nextQuestion">Próxima</button>
+        </div>
+      </div>
+      <h2>Antes do código</h2>
+      <div class="memory-block">
+        <label id="inputsLabel"><input id="checkInputs" type="checkbox"> Quais são as <strong>entradas</strong>?</label>
+        <textarea id="memoryInputs" aria-labelledby="inputsLabel" class="memory-field" placeholder="Anote os dados que entram no programa…"></textarea>
+      </div>
+      <div class="memory-block">
+        <label id="processLabel"><input id="checkProcess" type="checkbox"> Qual é o <strong>processamento</strong>?</label>
+        <textarea id="memoryProcess" aria-labelledby="processLabel" class="memory-field" placeholder="Anote cálculos, comparações ou repetições…"></textarea>
+      </div>
+      <div class="memory-block">
+        <label id="outputLabel"><input id="checkOutput" type="checkbox"> Qual deve ser a <strong>saída</strong>?</label>
+        <textarea id="memoryOutput" aria-labelledby="outputLabel" class="memory-field" placeholder="Anote o que deve aparecer no final…"></textarea>
+      </div>
+      <div class="sprint">
+        <span>Agora</span>
+        <strong id="sprintText">Responda à pergunta atual antes de programar.</strong>
+      </div>
+      <details>
+        <summary>Escada de pistas</summary>
+        <ol>
+          <li>Pergunta para destravar</li>
+          <li>Conceito necessário</li>
+          <li>Pseudocódigo</li>
+          <li>Trecho mínimo isolado</li>
+        </ol>
+      </details>
+    </aside>
+
+    <section class="workspace">
+      <div class="card editor-card">
+        <div class="bar">
+          <strong id="fileName">Main.java</strong>
+          <div class="editor-actions">
+            <button id="format" class="secondary">Formatar</button>
+            <button id="run">Validar</button>
+          </div>
+        </div>
+        <div class="editor-body">
+          <div id="lineNumbers" class="line-numbers" aria-hidden="true"></div>
+          <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Código Java" aria-describedby="editorKeys">import java.util.Scanner;
+
+public class Main {
+    public static void main(String[] args) {
+        // Escreva somente a próxima microetapa.
+        
+    }
+}</textarea>
+          <div id="autocomplete" class="autocomplete" hidden></div>
+        </div>
+        <p id="editorKeys" class="editor-keys"><kbd>Ctrl</kbd> + <kbd>Enter</kbd> valida. <kbd>Tab</kbd> recua o código e <kbd>Shift</kbd> + <kbd>Tab</kbd> sai do editor.</p>
+      </div>
+
+      <div class="bottom-grid">
+        <div class="card">
+          <h2 class="panel-title">Entrada simulada</h2>
+          <p id="inputHelp" class="help">A IDE detecta as leituras do Scanner e cria um campo para cada resposta.</p>
+          <button id="detectInputs" class="secondary input-button">Detectar perguntas do código</button>
+          <div id="dynamicInputs"></div>
+          <details class="raw-input">
+            <summary>Digitar todas as entradas de uma vez</summary>
+            <label for="stdin" class="help">Uma resposta por linha. Se tiver algo aqui, vale no lugar dos campos acima. Use quando o código lê dentro de um laço.</label>
+            <textarea id="stdin" placeholder="Gabriel&#10;25"></textarea>
+          </details>
+        </div>
+        <div class="card result-card" aria-live="polite">
+          <div class="result-head"><h2 class="panel-title">Feedback</h2><span id="status">Aguardando tentativa</span></div>
+          <pre id="output">Cole ou escreva seu código e clique em Validar.</pre>
+          <div id="hint" class="hint">A pista aparece aqui: ela mostra onde olhar, sem dar a solução.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="coach.js"></script>
+  <script src="java/java-wasm.iife.js"></script>
+  <script src="java-no-navegador.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
+
