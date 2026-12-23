@@ -72,7 +72,7 @@ button:disabled { color:var(--apagado); background:none; box-shadow:inset 0 0 0 
 .bar #run:hover { background:var(--giz); }
 .editor-body { position:relative; display:grid; grid-template-columns:56px 1fr; overflow:hidden; border-block:1px solid #48393f; }
 #code,.line-numbers { font:1rem/1.6 var(--codigo); }
-#code { min-height:400px; padding:16px 18px 16px 14px; color:var(--giz); background:none; border:0; border-radius:0; tab-size:4; white-space:pre; overflow:auto; }
+#code { min-height:clamp(220px,100vh - 580px,440px); padding:16px 18px 16px 14px; color:var(--giz); background:none; border:0; border-radius:0; tab-size:4; white-space:pre; overflow:auto; }
 #code:focus-visible { outline-offset:-3px; }
 .line-numbers { padding:16px 0; color:var(--giz-apagado); text-align:right; user-select:none; overflow:hidden; }
 .line-number { height:1.6em; padding-right:12px; }
@@ -109,3 +109,21 @@ pre.compiler { white-space:pre; } /* o ^ do javac só aponta o lugar certo sem q
   .bottom-grid .card,.bottom-grid .card + .card { padding:22px 16px 28px; border-left:0; }
   .bottom-grid .card + .card { border-top:1px solid var(--linha); }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  :root { interpolate-size: allow-keywords; }
+  button { transition:transform .12s, background-color .15s, color .15s; }
+  button:active:not(:disabled) { transform: translateY(2px); }
+  details::details-content { height: 0; overflow: clip; transition: height .22s ease-out, content-visibility .22s allow-discrete; }
+  details[open]::details-content { height: auto; }
+  html { scroll-behavior:smooth; }
+  h1 { animation:contorno .6s ease-out; }
+  .hint { transform-origin:50% 120%; animation:cartao .45s cubic-bezier(.2,.9,.3,1.25); } /* o juiz levanta o cartão */
+  .line-number.error { animation:marcar .3s ease-out; }
+  .bar { position:relative; overflow:hidden; }
+  .bar:has(#run:disabled)::after { content:""; position:absolute; inset:auto 0 0; height:4px; background:var(--cartao); transform:translateX(-100%); animation:correr 1s ease-in-out infinite; }
+}
+@keyframes contorno { from { -webkit-text-stroke-width:0; } }
+@keyframes cartao { from { opacity:0; transform:translateY(28px) rotate(-9deg); } }
+@keyframes marcar { from { transform:translateX(-100%); } }
+@keyframes correr { to { transform:translateX(100%); } }

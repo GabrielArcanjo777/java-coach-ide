@@ -12,3 +12,4 @@ Tirado do `git log`.
 - **22/dez/2026** (auditoria): servidor não cai quando o programa termina sem ler toda a entrada; no limite de tempo morre também o que o programa abriu, e fechar o servidor não deixa Java rodando; Java limitado a 256 MB; domínio de fora apontado para `127.0.0.1` é recusado; classe com acento e código com `package` rodam; texto longo com acento chega inteiro; compilação demorada e pedido grande demais dão mensagem certa; `npm test` não depende mais do shell expandir `*`; 25 testes.
 - **22/dez/2026**: versão do site, com o Java compilando e rodando no navegador; pistas em `public/coach.js`, usadas pelos dois; 30 testes.
 - **22/dez/2026**: fonte própria (Camisa) e visual novo.
+- **22/dez/2026**: menos texto na tela, a pista entra como cartão e a página rola até o resultado.
