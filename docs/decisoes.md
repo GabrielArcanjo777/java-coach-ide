@@ -29,3 +29,9 @@
 **Por quê:** o fundo quase preto com verde-água e tudo em cartão arredondado era o visual padrão de qualquer ferramenta.
 
 **Consequência:** coach é técnico de time. O título usa a **Camisa**, letra de camisa de time desenhada por `scripts/gerar_fonte.py`; o amarelo é o do cartão do juiz e só aparece na linha com erro e na pista. O texto usa Barlow.
+
+## D-007 — A correção confere o que o programa mostra, não como ele foi escrito
+
+**Por quê:** existe mais de um jeito certo de resolver. Comparar com um código pronto reprovaria quem pensou diferente, e guardar a solução aqui estragaria o exercício.
+
+**Consequência:** cada caso roda como um pedido normal a `/api/validate`, sem mudar o servidor nem os limites dele. A conferência procura o número e a palavra na saída e ignora as perguntas do programa. Onde o enunciado deixa a escolha com o aluno (taxas de câmbio, faixas de imposto), ela confere a relação entre os valores.

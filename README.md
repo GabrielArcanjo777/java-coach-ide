@@ -24,6 +24,7 @@ navegador (public/)                  server.js (Node, sem dependências)
   código e respostas salvos no localStorage
 ```
 
+- **Corrigir** roda o programa com vários casos (nota na borda, ano 1900, palavra com espaço repetido) e mostra em qual errou, o que era esperado e o que saiu. São 24 exercícios, em `public/casos.js`. Nada de código pronto.
 - As pistas são regras por padrão de mensagem (`cannot find symbol` vira "compare a grafia e verifique onde a variável foi declarada").
 - O `/api/validate` só aceita pedido da própria página: ele executa código, e sem essa trava qualquer site aberto no navegador poderia rodar código na máquina. O nome no cabeçalho `Host` também é conferido, contra domínio de fora apontado para `127.0.0.1`.
 
@@ -35,7 +36,7 @@ Requisitos: Node.js 18+ e um JDK (`java` e `javac` no PATH). Para C#, o .NET 8 S
 git clone https://github.com/GabrielArcanjo777/java-coach-ide.git
 cd java-coach-ide
 npm start      # http://127.0.0.1:4173 (não precisa de npm install)
-npm test       # 30 testes; os 9 que rodam Java são pulados se não houver JDK
+npm test       # 37 testes; os 9 que rodam Java são pulados se não houver JDK
 ```
 
 Para ver uma pista em ação, apague um ponto e vírgula do código inicial e clique em Validar.

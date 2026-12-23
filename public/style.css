@@ -4,7 +4,7 @@
 
 /* camisa vinho de time; o amarelo é o cartão do juiz e só aparece na pista */
 :root {
-  --vinho:#7a1230; --vinho-escuro:#5c0c23; --tinta:#231a1e; --apagado:#66585e; --linha:#ddd3d7; --campo:#8b7a81; --rosa:#f8eef1;
+  --vinho:#7a1230; --vinho-escuro:#5c0c23; --tinta:#231a1e; --apagado:#66585e; --linha:#ddd3d7; --campo:#8b7a81; --rosa:#f8eef1; --certo:#1f7a44; --falha:#b3191f;
   --quadro:#231a1e; --giz:#f3ecee; --giz-apagado:#b3a3a9; --cartao:#ffd21f;
   --yellow:#855400; --green:#1b6838; --red:#b3191f; /* cores do estado, usadas pelo app.js */
   --codigo:ui-monospace,"Cascadia Code",Consolas,Menlo,monospace;
@@ -68,8 +68,8 @@ button:disabled { color:var(--apagado); background:none; box-shadow:inset 0 0 0 
 .editor-actions { display:flex; gap:10px; }
 .bar button.secondary { color:var(--giz); box-shadow:inset 0 0 0 1.5px var(--giz-apagado); }
 .bar button.secondary:hover { background:#3a2e33; }
-.bar #run { color:var(--tinta); background:#fff; }
-.bar #run:hover { background:var(--giz); }
+.bar #grade { color:var(--tinta); background:#fff; }
+.bar #grade:hover { background:var(--giz); }
 .editor-body { position:relative; display:grid; grid-template-columns:56px 1fr; overflow:hidden; border-block:1px solid #48393f; }
 #code,.line-numbers { font:1rem/1.6 var(--codigo); }
 #code { min-height:clamp(220px,100vh - 580px,440px); padding:16px 18px 16px 14px; color:var(--giz); background:none; border:0; border-radius:0; tab-size:4; white-space:pre; overflow:auto; }
@@ -95,6 +95,15 @@ kbd { padding:1px 6px; color:var(--giz); border:1px solid #6b5a61; border-radius
 .result-head #status { font-weight:600; }
 pre { min-height:72px; margin:12px 0 18px; overflow:auto; white-space:pre-wrap; font:1rem/1.5 var(--codigo); }
 pre.compiler { white-space:pre; } /* o ^ do javac só aponta o lugar certo sem quebra de linha */
+.cases { list-style:none; margin:14px 0 18px; padding:0; }
+.cases li { display:grid; grid-template-columns:28px minmax(0,1fr); gap:2px 10px; padding:10px 0; border-top:1px solid var(--linha); }
+.cases li::before { content:""; width:20px; height:20px; margin-top:3px; border:2px solid var(--apagado); border-radius:50%; }
+.cases .passou::before { content:"✓"; color:#fff; background:var(--certo); border-color:var(--certo); font:700 .875rem/17px sans-serif; text-align:center; }
+.cases .falhou::before { content:"✕"; color:#fff; background:var(--falha); border-color:var(--falha); font:700 .875rem/17px sans-serif; text-align:center; }
+.cases p { grid-column:2; margin:0; }
+.cases .motivo { font-weight:600; }
+.cases details { grid-column:2; }
+.cases pre { min-height:0; max-height:180px; margin:6px 0 0; padding:10px 12px; background:var(--rosa); }
 .hint { padding:14px 18px 16px; color:var(--tinta); background:var(--cartao); border-radius:8px; font-size:1.125rem; white-space:pre-line; }
 .hint:empty { display:none; }
 
@@ -121,7 +130,7 @@ pre.compiler { white-space:pre; } /* o ^ do javac só aponta o lugar certo sem q
   .hint { transform-origin:50% 120%; animation:cartao .45s cubic-bezier(.2,.9,.3,1.25); } /* o juiz levanta o cartão */
   .line-number.error { animation:marcar .3s ease-out; }
   .bar { position:relative; overflow:hidden; }
-  .bar:has(#run:disabled)::after { content:""; position:absolute; inset:auto 0 0; height:4px; background:var(--cartao); transform:translateX(-100%); animation:correr 1s ease-in-out infinite; }
+  .bar:has(#grade:disabled)::after { content:""; position:absolute; inset:auto 0 0; height:4px; background:var(--cartao); transform:translateX(-100%); animation:correr 1s ease-in-out infinite; }
 }
 @keyframes contorno { from { -webkit-text-stroke-width:0; } }
 @keyframes cartao { from { opacity:0; transform:translateY(28px) rotate(-9deg); } }
