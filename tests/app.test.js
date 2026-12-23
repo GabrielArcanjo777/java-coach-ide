@@ -14,6 +14,7 @@ function element() {
     classList: { toggle() {}, remove() {} },
     setAttribute() {},
     focus() { this.focused = true; },
+    scrollIntoView() { this.shown = true; },
     addEventListener(type, fn) { (listeners[type] ||= []).push(fn); },
     async fire(type, event = {}) { for (const fn of listeners[type] || []) await fn(event); },
     click() { return this.fire('click'); },
@@ -99,4 +100,5 @@ test('entrada manual vale no lugar dos campos detectados', async () => {
   $('#stdin').value = 'Maria\n25';
   await $('#run').click();
   assert.strictEqual(sent[0].stdin, 'Maria\n25\n');
+  assert.ok($('.result-card').shown, 'no celular o resultado fica abaixo da tela');
 });

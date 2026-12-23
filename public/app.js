@@ -440,6 +440,7 @@ run.addEventListener('click', async () => {
       : 'Seu código está salvo. Confira se o npm start continua aberto no terminal e valide de novo.';
   } finally {
     run.disabled = false;
+    document.querySelector('.result-card').scrollIntoView({ block: 'nearest' });
   }
 });
 
