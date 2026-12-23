@@ -233,7 +233,7 @@ async function handle(req, res) {
     return send(res, 404, 'Não encontrado', 'text/plain; charset=utf-8');
   }
   const ext = path.extname(file);
-  const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8' };
+  const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.woff2': 'font/woff2' };
   send(res, 200, fs.readFileSync(file), types[ext] || 'application/octet-stream');
 }
 
