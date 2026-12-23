@@ -15,7 +15,6 @@ const csharpTab = document.querySelector('#csharpTab');
 const fileName = document.querySelector('#fileName');
 const inputApi = document.querySelector('#inputApi');
 const outputApi = document.querySelector('#outputApi');
-const inputHelp = document.querySelector('#inputHelp');
 const mission = document.querySelector('#mission');
 const statementText = document.querySelector('#statementText');
 const requirementsText = document.querySelector('#requirementsText');
@@ -24,7 +23,6 @@ const questionLevel = document.querySelector('#questionLevel');
 const reflection = document.querySelector('#reflection');
 const previousQuestion = document.querySelector('#previousQuestion');
 const nextQuestion = document.querySelector('#nextQuestion');
-const sprintText = document.querySelector('#sprintText');
 const memoryFields = {
   inputs: document.querySelector('#memoryInputs'),
   process: document.querySelector('#memoryProcess'),
@@ -125,7 +123,6 @@ function renderExercise() {
   previousQuestion.disabled = questionIndex === 0;
   const isLast = questionIndex === item.questions.length - 1;
   nextQuestion.textContent = isLast ? 'Ir para o código' : 'Próxima';
-  sprintText.textContent = isLast ? 'Responda e implemente somente a primeira microetapa.' : 'Responda à pergunta atual antes de programar.';
   loadMemory();
 }
 
@@ -179,12 +176,11 @@ function switchLanguage(nextLanguage) {
   code.setAttribute('aria-label', language === 'java' ? 'Código Java' : 'Código C#');
   inputApi.textContent = language === 'java' ? 'Scanner' : 'Console.ReadLine()';
   outputApi.textContent = language === 'java' ? 'System.out' : 'Console.WriteLine()';
-  inputHelp.textContent = language === 'java' ? 'A IDE detecta as leituras do Scanner e cria um campo para cada resposta.' : 'A IDE detecta as leituras com Console.ReadLine() e cria um campo para cada resposta.';
   loadDraft();
   errorLine = null;
   dynamicInputs.replaceChildren();
-  output.textContent = 'Escreva sua tentativa e clique em Validar.';
-  setStatus('Aguardando tentativa');
+  output.textContent = 'Escreva o código e clique em Validar.';
+  setStatus('');
   populateExercises();
   const selected = localStorage.getItem(`codeCoach.${language}.selectedExercise`);
   if (selected && exercise.options[Number(selected)]) exercise.value = selected;
@@ -395,13 +391,27 @@ function programInput() {
   return `${values.join('\n')}\n`;
 }
 
+async function validateOnServer(attempt) {
+  const response = await fetch('/api/validate', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(attempt)
+  });
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error || 'Falha na validação');
+  return result;
+}
+
+// No site não há servidor: web/java-no-navegador.js compila e roda aqui mesmo.
+const validateCode = globalThis.validateInBrowser || validateOnServer;
+
 const phaseNames = { compilacao: 'Erro de compilação', execucao: 'Erro na execução', ambiente: 'Falta instalar' };
 
 run.addEventListener('click', async () => {
   const simulatedInput = programInput();
   if (simulatedInput === null) {
     setStatus('Faltam as entradas');
-    output.textContent = 'Seu código lê dados do usuário. Preencha os campos em "Entrada simulada" e valide de novo.';
+    output.textContent = 'Seu código lê dados do usuário. Preencha os campos em "Entrada" e valide de novo.';
     hint.textContent = 'Para testar com a entrada vazia, é só validar de novo.';
     dynamicInputs.querySelector('[data-scanner-input]').focus();
     return;
@@ -412,13 +422,7 @@ run.addEventListener('click', async () => {
   output.textContent = 'Compilando e executando sua tentativa…';
   hint.textContent = '';
   try {
-    const response = await fetch('/api/validate', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ language, code: code.value, stdin: simulatedInput })
-    });
-    const result = await response.json();
-    if (!response.ok) throw new Error(result.error || 'Falha na validação');
+    const result = await validateCode({ language, code: code.value, stdin: simulatedInput });
     setStatus(result.ok ? 'Compilou e executou' : phaseNames[result.phase], result.ok ? 'green' : 'yellow');
     const lineMatch = String(result.detail || '').match(language === 'java' ? /\.java:(\d+):/ : /Program\.cs\((\d+),/);
     errorLine = lineMatch ? Number(lineMatch[1]) : null;
@@ -429,10 +433,14 @@ run.addEventListener('click', async () => {
     hint.textContent = [result.hint, ...warnings.map(item => `Revisão preventiva: ${item}`)].join('\n');
   } catch (error) {
     setStatus('Não deu para validar', 'red');
-    output.textContent = error instanceof TypeError ? 'O servidor local não respondeu.' : error.message;
-    hint.textContent = 'Seu código está salvo. Confira se o npm start continua aberto no terminal e valide de novo.';
+    const inBrowser = validateCode !== validateOnServer;
+    output.textContent = !inBrowser && error instanceof TypeError ? 'O servidor local não respondeu.' : error.message;
+    hint.textContent = inBrowser
+      ? 'Seu código está salvo. Confira a conexão e valide de novo.'
+      : 'Seu código está salvo. Confira se o npm start continua aberto no terminal e valide de novo.';
   } finally {
     run.disabled = false;
+    document.querySelector('.result-card').scrollIntoView({ block: 'nearest' });
   }
 });
 
