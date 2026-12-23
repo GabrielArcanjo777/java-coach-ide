@@ -58,6 +58,10 @@ Diferenças para a versão instalada: só Java, sem C#; faltam alguns métodos d
 - Pistas cobrem os erros mais comuns de iniciante; fora deles, a pista é genérica.
 - Os testes cobrem o servidor (segurança, compilação, pistas, limites, processos que sobram) e o comportamento da página com um DOM simulado. O visual é conferido à mão. A execução de C# não tem teste automático.
 
+## Como foi feito
+
+Programei com ajuda de IA (Claude Code), no código, nos testes e na documentação.
+
 ## O que eu aprendi
 
 - **Servidor local também é alvo.** Um endpoint em `127.0.0.1` que executa código pode ser chamado por qualquer página aberta no navegador. Aprendi a diferença entre requisição "simples" e com preflight de CORS, e a usar `Sec-Fetch-Site`.
