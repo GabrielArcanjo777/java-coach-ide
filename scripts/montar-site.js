@@ -19,7 +19,7 @@ const POLICY = "default-src 'self'; script-src 'self' blob: 'unsafe-eval'; style
 function page(html) {
   return html
     .replace('<meta charset="utf-8">', `$&\n  <meta http-equiv="Content-Security-Policy" content="${POLICY}">`)
-    .replace(/(<p class="subtitle">.*<\/p>)/, '$1\n    <p class="subtitle">O Java compila e roda no seu navegador. <a href="https://github.com/GabrielArcanjo777/java-coach-ide">Código no GitHub</a></p>')
+    .replace(/(<p class="subtitle">.*)(<\/p>)/, '$1 <a href="https://github.com/GabrielArcanjo777/java-coach-ide">Código no GitHub</a>$2')
     .replace('<script src="app.js">', ['coach.js', 'java/java-wasm.iife.js', 'java-no-navegador.js'].map(src => `<script src="${src}"></script>\n  `).join('') + '$&');
 }
 

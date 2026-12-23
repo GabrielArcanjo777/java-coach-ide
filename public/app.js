@@ -15,7 +15,6 @@ const csharpTab = document.querySelector('#csharpTab');
 const fileName = document.querySelector('#fileName');
 const inputApi = document.querySelector('#inputApi');
 const outputApi = document.querySelector('#outputApi');
-const inputHelp = document.querySelector('#inputHelp');
 const mission = document.querySelector('#mission');
 const statementText = document.querySelector('#statementText');
 const requirementsText = document.querySelector('#requirementsText');
@@ -24,7 +23,6 @@ const questionLevel = document.querySelector('#questionLevel');
 const reflection = document.querySelector('#reflection');
 const previousQuestion = document.querySelector('#previousQuestion');
 const nextQuestion = document.querySelector('#nextQuestion');
-const sprintText = document.querySelector('#sprintText');
 const memoryFields = {
   inputs: document.querySelector('#memoryInputs'),
   process: document.querySelector('#memoryProcess'),
@@ -125,7 +123,6 @@ function renderExercise() {
   previousQuestion.disabled = questionIndex === 0;
   const isLast = questionIndex === item.questions.length - 1;
   nextQuestion.textContent = isLast ? 'Ir para o código' : 'Próxima';
-  sprintText.textContent = isLast ? 'Responda e implemente somente a primeira microetapa.' : 'Responda à pergunta atual antes de programar.';
   loadMemory();
 }
 
@@ -179,12 +176,11 @@ function switchLanguage(nextLanguage) {
   code.setAttribute('aria-label', language === 'java' ? 'Código Java' : 'Código C#');
   inputApi.textContent = language === 'java' ? 'Scanner' : 'Console.ReadLine()';
   outputApi.textContent = language === 'java' ? 'System.out' : 'Console.WriteLine()';
-  inputHelp.textContent = language === 'java' ? 'A IDE detecta as leituras do Scanner e cria um campo para cada resposta.' : 'A IDE detecta as leituras com Console.ReadLine() e cria um campo para cada resposta.';
   loadDraft();
   errorLine = null;
   dynamicInputs.replaceChildren();
-  output.textContent = 'Escreva sua tentativa e clique em Validar.';
-  setStatus('Aguardando tentativa');
+  output.textContent = 'Escreva o código e clique em Validar.';
+  setStatus('');
   populateExercises();
   const selected = localStorage.getItem(`codeCoach.${language}.selectedExercise`);
   if (selected && exercise.options[Number(selected)]) exercise.value = selected;
@@ -415,7 +411,7 @@ run.addEventListener('click', async () => {
   const simulatedInput = programInput();
   if (simulatedInput === null) {
     setStatus('Faltam as entradas');
-    output.textContent = 'Seu código lê dados do usuário. Preencha os campos em "Entrada simulada" e valide de novo.';
+    output.textContent = 'Seu código lê dados do usuário. Preencha os campos em "Entrada" e valide de novo.';
     hint.textContent = 'Para testar com a entrada vazia, é só validar de novo.';
     dynamicInputs.querySelector('[data-scanner-input]').focus();
     return;

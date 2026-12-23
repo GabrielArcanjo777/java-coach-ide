@@ -26,7 +26,7 @@ function coachHint(text) {
     [/reached end of file while parsing|'}' expected/i, 'Pista: conte os pares de chaves. Algum bloco foi aberto e não foi fechado.'],
     [/ArrayIndexOutOfBoundsException/i, 'Pista: compare o índice acessado com length - 1. Lembre-se de que o primeiro índice é zero.'],
     [/InputMismatchException/i, 'Pista: o Scanner recebeu texto em um método que esperava número.'],
-    [/NoSuchElementException/i, 'Pista: o programa pediu mais entradas do que as fornecidas no campo “Entrada simulada”.'],
+    [/NoSuchElementException/i, 'Pista: o programa pediu mais entradas do que as fornecidas no campo “Entrada”.'],
     [/NumberFormatException/i, 'Pista: o texto convertido não tem o formato numérico esperado.'],
     [/NullPointerException/i, 'Pista: uma variável de referência está sem objeto antes do uso do ponto.'],
     [/timed out/i, 'Pista: provavelmente existe um laço que nunca torna sua condição falsa ou o programa ainda espera uma entrada.']
